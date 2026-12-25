@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Programming Quiz</title>
+  <meta property="og:title" content="Programming Quiz" />
+  <meta name="twitter:title" content="Programming Quiz" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-hover: #172033;
+      --surface-2: #1f2937;
+      --text: #f3f4f6;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #243044;
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.12);
+      --accent-btn: #0284c7;
+      --ok: #34d399;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-border: #10b981;
+      --bad: #f87171;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --bad-border: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+    /* Header shown ONLY on Sections & Result views (hidden in Quiz view for zero distraction) */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title-ar {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .title-en {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.84rem;
+      color: var(--muted);
+      direction: ltr;
+      text-align: left;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .btn-primary {
+      background: var(--accent-btn);
+      color: #ffffff;
+      border-color: var(--accent-btn);
+    }
+    .btn-primary:hover {
+      background: #0369a1;
+      border-color: #0369a1;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .sec-card {
+      text-align: right;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+    .sec-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+    .sec-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .sec-ar {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+    .sec-en {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+      direction: ltr;
+      text-align: left;
+    }
+    .sec-meta {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      margin-top: 6px;
+      opacity: 0.85;
+    }
+
+    /* Focus Quiz Mode (zero distractions, no course/lecture titles) */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .q-en {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.55;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-line;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .q-ar-wrap {
+      margin-bottom: 18px;
+    }
+    .q-ar {
+      font-size: 0.94rem;
+      color: var(--accent);
+      background: var(--accent-bg);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+    .opts {
+      display: grid;
+      gap: 10px;
+    }
+    .opt {
+      width: 100%;
+      text-align: left;
+      direction: ltr;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 13px 15px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.12s ease;
+    }
+    .opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+    .opt-en {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: inherit;
+    }
+    .opt-ar {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      font-size: 0.84rem;
+      color: var(--muted);
+      direction: rtl;
+      text-align: right;
+    }
+    .opt.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+    .opt.ok .opt-ar { color: var(--ok); opacity: 0.9; }
+    .opt.bad {
+      background: var(--bad-bg);
+      border-color: var(--bad-border);
+      color: var(--bad);
+    }
+    .opt.bad .opt-ar { color: var(--bad); opacity: 0.9; }
+    .timer-bar {
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 16px;
+      display: none;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--bad-border);
+      transition: width linear;
+    }
+    .footer-note {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      min-height: 36px;
+    }
+    .hidden { display: none !important; }
+    .res-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      direction: ltr;
+      text-align: left;
+    }
+    .res-item:last-child { border-bottom: none; }
+    @media (max-width: 520px) {
+      .wrap { padding: 14px 12px 44px; }
+      .quiz-card { padding: 18px 14px; }
+      .q-en { font-size: 1.08rem; }
+      .opt-en { font-size: 0.96rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Main Header (automatically hidden inside quiz view) -->
+    <div class="topbar" id="mainHeader">
+      <div>
+        <div class="title-ar">بنك الأسئلة — 242 سؤال</div>
+        <div class="title-en">Interactive Study Bank (20 Sections)</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnAll">اختبار شامل (242)</button>
+      </div>
+    </div>
+
+    <!-- Sections View -->
+    <section id="viewSections">
+      <div class="sections-grid" id="sectionsGrid"></div>
+    </section>
+
+    <!-- Focus Quiz View (no course or lecture titles) -->
+    <section id="viewQuiz" class="hidden">
+      <div class="quiz-top">
+        <button class="btn btn-ghost" id="btnBack">رجوع للأقسام</button>
+        <span id="qScore" style="font-size:0.88rem;color:var(--text-soft);font-weight:600;"></span>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="quiz-card">
+        <div class="q-meta">
+          <span id="qCounter" style="font-weight:600;color:var(--accent);"></span>
+          <button class="btn btn-ghost hidden" id="btnToggleAr">إظهار الترجمة</button>
+        </div>
+        <div class="q-en" id="qEn"></div>
+        <div class="q-ar-wrap hidden" id="qArWrap">
+          <div class="q-ar" id="qAr"></div>
+        </div>
+        <div class="opts" id="optsBox"></div>
+        <div class="timer-bar" id="timerBar"><div class="timer-fill" id="timerFill"></div></div>
+        <div class="footer-note">
+          <span id="feedbackTxt"></span>
+          <button class="btn btn-ghost hidden" id="btnSkip">تخطي</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result View -->
+    <section id="viewResult" class="hidden">
+      <div class="quiz-card">
+        <h2 style="margin-top:0;">النتيجة النهائية</h2>
+        <p id="resSummary" style="font-size:1.15rem;font-weight:700;color:var(--accent);"></p>
+        <div id="wrongList"></div>
+        <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnRetry">إعادة القسم</button>
+          <button class="btn" id="btnHome">العودة للأقسام</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SECTIONS = [{"id": "S01", "ar": "الدوال: التعريف والمزايا والصيغة", "en": "Functions: Definition, Benefits & Syntax", "start": 1, "end": 16}, {"id": "S02", "ar": "المعاملات والوسائط وأنواعها", "en": "Parameters, Arguments & Types", "start": 17, "end": 28}, {"id": "S03", "ar": "القيم المرجعة والفرق بين print و return", "en": "Return Values vs print & return", "start": 29, "end": 35}, {"id": "S04", "ar": "مقدمة OOP والتحليل والتصميم", "en": "OOP Intro, OOA, OOD & Procedural", "start": 36, "end": 52}, {"id": "S05", "ar": "الكلاسات والكائنات والخصائص والتوابع", "en": "Classes, Objects, Attributes & Methods", "start": 53, "end": 67}, {"id": "S06", "ar": "المبادئ الأربعة للـ OOP", "en": "Four Principles of OOP", "start": 68, "end": 75}, {"id": "S07", "ar": "الأمثلة العملية للمحاضرة 02", "en": "Lecture 02 Practical Examples", "start": 76, "end": 87}, {"id": "S08", "ar": "تطبيق فاحص محاولات الدخول", "en": "Login Attempts Checker App", "start": 88, "end": 94}, {"id": "S09", "ar": "الأخطاء الشائعة (المحاضرة 02)", "en": "Common Errors (Lecture 02)", "start": 95, "end": 99}, {"id": "S10", "ar": "تمارين وملخص المحاضرة 02", "en": "Lecture 02 Exercises & Summary", "start": 100, "end": 104}, {"id": "S11", "ar": "المحاضرة 03: الكلاسات والخصائص", "en": "Lecture 03: Classes & Attributes", "start": 105, "end": 119}, {"id": "S12", "ar": "التوابع و self", "en": "Methods & self", "start": 120, "end": 133}, {"id": "S13", "ar": "إنشاء الكائنات: __new__ و __init__", "en": "Object Creation: __new__ & __init__", "start": 134, "end": 148}, {"id": "S14", "ar": "المراجع وجمع القمامة وتنظيف الموارد", "en": "References, GC & Resource Cleanup", "start": 149, "end": 159}, {"id": "S15", "ar": "أمثلة المختبر 02", "en": "Lab 02 Examples", "start": 160, "end": 179}, {"id": "S16", "ar": "الأخطاء الشائعة (المحاضرة 03)", "en": "Common Errors (Lecture 03)", "start": 180, "end": 184}, {"id": "S17", "ar": "المراجعة والملخص", "en": "Review & Summary", "start": 185, "end": 189}, {"id": "S18", "ar": "إضافي — محاضرة 02: أفخاخ ومقارنات", "en": "Extra — Lecture 02: Traps & Comparisons", "start": 190, "end": 201}, {"id": "S19", "ar": "إضافي — محاضرة 03: تتبع الأكواد", "en": "Extra — Lecture 03: Code Tracing", "start": 202, "end": 222}, {"id": "S20", "ar": "صح أم خطأ: الجولة الأخيرة", "en": "True or False: Final Round", "start": 223, "end": 242}];
+    const QUESTIONS = [{"id": 1, "sec": "S01", "type": "mcq", "q_en": "A function is:", "q_ar": "الدالة هي:", "code": "", "opts": [{"k": "A", "en": "A sequence of statements executed automatically", "ar": "سلسلة تعليمات تُنفَّذ تلقائياً"}, {"k": "B", "en": "A blueprint for creating objects", "ar": "مخطط لإنشاء الكائنات"}, {"k": "C", "en": "A named block of code designed to perform a specific task", "ar": "كتلة برمجية مسمّاة مصممة لأداء مهمة محددة"}, {"k": "D", "en": "An instance of a class", "ar": "نسخة من كلاس"}], "ans": "C"}, {"id": 2, "sec": "S01", "type": "mcq", "q_en": "Once a function is defined, it can
+be:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Called multiple times without rewriting it", "ar": "يُستدعى عدة مرات دون إعادة كتابته"}, {"k": "B", "en": "Called only inside a class", "ar": "يُستدعى داخل الكلاس فقط"}, {"k": "C", "en": "Executed without being called", "ar": "يُنفَّذ دون استدعاء"}, {"k": "D", "en": "Called only once", "ar": "يُستدعى مرة واحدة فقط"}], "ans": "A"}, {"id": 3, "sec": "S01", "type": "mcq", "q_en": "Functions help programmers:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Avoid using indentation", "ar": "تجنب استخدام المسافات البادئة"}, {"k": "B", "en": "Divide large programs into smaller, manageable components", "ar": "تقسيم البرامج الكبيرة إلى أجزاء صغيرة يسهل إدارتها"}, {"k": "C", "en": "Remove the need for variables", "ar": "إلغاء الحاجة للمتغيرات"}, {"k": "D", "en": "Make all data private", "ar": "جعل جميع البيانات خاصة"}], "ans": "B"}, {"id": 4, "sec": "S01", "type": "mcq", "q_en": "Executing the same code
+multiple times is called:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Readability", "ar": "قابلية القراءة"}, {"k": "B", "en": "Modularity", "ar": "النمطية / التقسيم إلى وحدات"}, {"k": "C", "en": "Maintainability", "ar": "قابلية الصيانة"}, {"k": "D", "en": "Code reusability Code", "ar": "إعادة استخدام الكود"}], "ans": "D"}, {"id": 5, "sec": "S01", "type": "mcq", "q_en": "Dividing a large program into
+smaller components is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Modularity )Modularity", "ar": "النمطية / التقسيم إلى وحدات"}, {"k": "B", "en": "Testing )Testing", "ar": ""}, {"k": "C", "en": "Reusability ) Reusability", "ar": ""}, {"k": "D", "en": "Readability ) Readability", "ar": "قابلية القراءة"}], "ans": "A"}, {"id": 6, "sec": "S01", "type": "mcq", "q_en": "\"Programs become easier to
+understand\" describes:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Reusability ) Reusability", "ar": ""}, {"k": "B", "en": "Encapsulation )Encapsulation", "ar": "التغليف"}, {"k": "C", "en": "Modularity )Modularity", "ar": "النمطية / التقسيم إلى وحدات"}, {"k": "D", "en": "Readability ) Readability", "ar": "قابلية القراءة"}], "ans": "D"}, {"id": 7, "sec": "S01", "type": "mcq", "q_en": "\"Code can be modified more
+easily\" describes:
+\" :", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Readability ) Readability", "ar": "قابلية القراءة"}, {"k": "B", "en": "Maintainability )Maintainability", "ar": "قابلية الصيانة"}, {"k": "C", "en": "Reusability ) Reusability", "ar": ""}, {"k": "D", "en": "Instantiation ) Instantiation", "ar": "إنشاء النسخ / الكائنات"}], "ans": "B"}, {"id": 8, "sec": "S01", "type": "mcq", "q_en": "Regarding testing and
+debugging, functions allow:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Only the whole program to be tested", "ar": ""}, {"k": "B", "en": "Skipping testing", "ar": ""}, {"k": "C", "en": "Individual tasks to be tested separately", "ar": ""}, {"k": "D", "en": "Errors to be fixed automatically", "ar": ""}], "ans": "C"}, {"id": 9, "sec": "S01", "type": "mcq", "q_en": "Which keyword defines a Python
+function?
+Python", "q_ar": "أي كلمة مفتاحية تعرّف دالة في بايثون؟", "code": "", "opts": [{"k": "A", "en": "function", "ar": "function"}, {"k": "B", "en": "def", "ar": "def"}, {"k": "C", "en": "define", "ar": "define"}, {"k": "D", "en": "class", "ar": "class"}], "ans": "B"}, {"id": 10, "sec": "S01", "type": "mcq", "q_en": "In the syntax def f(x):, the colon
+(:) indicates:
+: def f(x)
+):( :", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A return value", "ar": ""}, {"k": "B", "en": "A default value", "ar": ""}, {"k": "C", "en": "The beginning of the function body", "ar": ""}, {"k": "D", "en": "The end of the function", "ar": ""}], "ans": "C"}, {"id": 11, "sec": "S01", "type": "mcq", "q_en": "Variables that receive input
+values are called:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Parameters )Parameters", "ar": ""}, {"k": "B", "en": "Attributes )Attributes", "ar": ""}, {"k": "C", "en": "Methods )Methods", "ar": ""}, {"k": "D", "en": "Arguments )Arguments", "ar": ""}], "ans": "A"}, {"id": 12, "sec": "S01", "type": "mcq", "q_en": "The function body consists of:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The function name only", "ar": ""}, {"k": "B", "en": "Unindented statements", "ar": ""}, {"k": "C", "en": "The parameters only", "ar": ""}, {"k": "D", "en": "Indented statements that perform the task", "ar": ""}], "ans": "D"}, {"id": 13, "sec": "S01", "type": "mcq", "q_en": "The function_name is used to: function_name", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Store the returned value", "ar": ""}, {"k": "B", "en": "Identify and call the function", "ar": ""}, {"k": "C", "en": "Receive input values", "ar": ""}, {"k": "D", "en": "Create an object", "ar": "إنشاء كائن"}], "ans": "B"}, {"id": 14, "sec": "S01", "type": "mcq", "q_en": "Which statement about
+functions is TRUE?", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Every function must have return return", "ar": ""}, {"k": "B", "en": "Every function must have parameters", "ar": ""}, {"k": "C", "en": "Parameters and an explicit return are not required in every function return", "ar": ""}, {"k": "D", "en": "A function cannot print", "ar": ""}], "ans": "C"}, {"id": 15, "sec": "S01", "type": "mcq", "q_en": "After a function completes,
+execution:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Continues in the calling program", "ar": ""}, {"k": "B", "en": "Restarts from line 1", "ar": ""}, {"k": "C", "en": "Calls the function again", "ar": ""}, {"k": "D", "en": "Stops the whole program", "ar": ""}], "ans": "A"}, {"id": 16, "sec": "S01", "type": "mcq", "q_en": "The correct order of function
+execution is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Execute body, call, receive arguments, return", "ar": ""}, {"k": "B", "en": "Call, execute body, receive arguments, return result", "ar": ""}, {"k": "C", "en": "Receive arguments, call, return, execute body", "ar": ""}, {"k": "D", "en": "Call, receive arguments, execute body, return result", "ar": ""}], "ans": "D"}, {"id": 17, "sec": "S02", "type": "mcq", "q_en": "A parameter is:", "q_ar": "المعامل (البارامتر) هو:", "code": "", "opts": [{"k": "A", "en": "A variable listed in the function definition", "ar": "متغير مذكور في تعريف الدالة"}, {"k": "B", "en": "A returned value", "ar": ""}, {"k": "C", "en": "A value supplied in a call", "ar": "قيمة تُعطى عند الاستدعاء"}, {"k": "D", "en": "An object", "ar": ""}], "ans": "A"}, {"id": 18, "sec": "S02", "type": "mcq", "q_en": "An argument is: argument", "q_ar": "الوسيط (Argument) هو:", "code": "", "opts": [{"k": "A", "en": "A variable in the definition", "ar": ""}, {"k": "B", "en": "A class attribute", "ar": ""}, {"k": "C", "en": "An actual value supplied when calling a function", "ar": "قيمة فعلية تُعطى عند استدعاء الدالة"}, {"k": "D", "en": "The function name", "ar": ""}], "ans": "C"}, {"id": 19, "sec": "S02", "type": "mcq", "q_en": "In def greet_user(username): ...
+greet_user(\"Ahmed\"), username
+is the:
+def
+: greet_user(username)
+greet_user(\"Ahmed\")
+:username", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Argument Argument", "ar": ""}, {"k": "B", "en": "Object", "ar": ""}, {"k": "C", "en": "Return value", "ar": ""}, {"k": "D", "en": "Parameter Parameter", "ar": ""}], "ans": "D"}, {"id": 20, "sec": "S02", "type": "mcq", "q_en": "In greet_user(\"Ahmed\"), the
+string \"Ahmed\" is the:
+greet_user(\"Ahmed\")
+:Ahmed\"", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Parameter Parameter", "ar": ""}, {"k": "B", "en": "Argument Argument", "ar": ""}, {"k": "C", "en": "Method Method", "ar": ""}, {"k": "D", "en": "Default value", "ar": ""}], "ans": "B"}, {"id": 21, "sec": "S02", "type": "mcq", "q_en": "Arguments matched according
+to their order are:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Default values", "ar": "القيم الافتراضية"}, {"k": "B", "en": "Return values", "ar": "القيم المُرجَعة"}, {"k": "C", "en": "Positional arguments Positional arguments", "ar": "الوسائط الموضعية"}, {"k": "D", "en": "Keyword arguments )Keyword arguments", "ar": "الوسائط المسماة"}], "ans": "C"}, {"id": 22, "sec": "S02", "type": "mcq", "q_en": "Arguments matched using
+parameter names are:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Required arguments", "ar": "الوسائط المطلوبة"}, {"k": "B", "en": "Keyword arguments Keyword arguments", "ar": "الوسائط المسماة"}, {"k": "C", "en": "Default values", "ar": "القيم الافتراضية"}, {"k": "D", "en": "Positional arguments Positional arguments", "ar": "الوسائط الموضعية"}], "ans": "B"}, {"id": 23, "sec": "S02", "type": "mcq", "q_en": "add(5, 3) is an example of: add(5, 3)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Positional arguments Positional arguments", "ar": "الوسائط الموضعية"}, {"k": "B", "en": "Keyword arguments Keyword arguments", "ar": "الوسائط المسماة"}, {"k": "C", "en": "Default values", "ar": "القيم الافتراضية"}, {"k": "D", "en": "Return values", "ar": "القيم المُرجَعة"}], "ans": "A"}, {"id": 24, "sec": "S02", "type": "mcq", "q_en": "add(a=5, b=3) is an example of: add(a=5, b=3)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Positional arguments Positional arguments", "ar": "الوسائط الموضعية"}, {"k": "B", "en": "Method calls method", "ar": ""}, {"k": "C", "en": "Default values", "ar": "القيم الافتراضية"}, {"k": "D", "en": "Keyword arguments Keyword arguments", "ar": "الوسائط المسماة"}], "ans": "D"}, {"id": 25, "sec": "S02", "type": "mcq", "q_en": "def add(a, b=3): shows:: def add(a, b=3)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A class attribute", "ar": ""}, {"k": "B", "en": "A return statement return", "ar": ""}, {"k": "C", "en": "A default parameter value", "ar": ""}, {"k": "D", "en": "A keyword call", "ar": ""}], "ans": "C"}, {"id": 26, "sec": "S02", "type": "mcq", "q_en": "A default value is used when:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The program starts", "ar": ""}, {"k": "B", "en": "The function returns None None", "ar": ""}, {"k": "C", "en": "The argument is supplied", "ar": ""}, {"k": "D", "en": "The corresponding argument is omitted", "ar": ""}], "ans": "D"}, {"id": 27, "sec": "S02", "type": "mcq", "q_en": "With positional arguments:", "q_ar": "الوسائط الموضعية", "code": "", "opts": [{"k": "A", "en": "The order of values is important", "ar": ""}, {"k": "B", "en": "Only one argument is allowed", "ar": ""}, {"k": "C", "en": "Parameter names must be written", "ar": ""}, {"k": "D", "en": "The order never matters", "ar": ""}], "ans": "A"}, {"id": 28, "sec": "S02", "type": "mcq", "q_en": "describe_user(role=\"Student\",
+username=\"Ahmed\") for def
+describe_user(username, role):
+describe_user(role=\"Student\",
+username=\"Ahmed\")
+def
+describe_user(username,
+:role)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Raises TypeError TypeError", "ar": ""}, {"k": "B", "en": "Works correctly because names are used", "ar": ""}, {"k": "C", "en": "Swaps username and role role username", "ar": ""}, {"k": "D", "en": "Raises SyntaxError SyntaxError", "ar": ""}], "ans": "B"}, {"id": 29, "sec": "S03", "type": "mcq", "q_en": "The return statement: :return", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Sends a result back to the caller", "ar": ""}, {"k": "B", "en": "Displays text on screen only", "ar": ""}, {"k": "C", "en": "Reads keyboard input", "ar": ""}, {"k": "D", "en": "Defines a function", "ar": ""}], "ans": "A"}, {"id": 30, "sec": "S03", "type": "mcq", "q_en": "What is the output?
+def add(a, b):
+return a + b
+result = add(10, 20)
+print(result)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "10", "ar": ""}, {"k": "B", "en": "None", "ar": ""}, {"k": "C", "en": "", "ar": ""}, {"k": "D", "en": "Error", "ar": ""}], "ans": "C"}, {"id": 31, "sec": "S03", "type": "mcq", "q_en": "A returned value can be:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Only printed", "ar": "تُطبع فقط"}, {"k": "B", "en": "Stored, passed to another function, or used in a calculation", "ar": ""}, {"k": "C", "en": "Only stored", "ar": "تُخزَّن فقط"}, {"k": "D", "en": "Never reused", "ar": "لا يُعاد استخدامها أبداً"}], "ans": "B"}, {"id": 32, "sec": "S03", "type": "mcq", "q_en": "print() is primarily used to: print()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Terminate a function", "ar": ""}, {"k": "B", "en": "Create an object", "ar": ""}, {"k": "C", "en": "Send a value to the caller", "ar": ""}, {"k": "D", "en": "Display output on the screen", "ar": ""}], "ans": "D"}, {"id": 33, "sec": "S03", "type": "mcq", "q_en": "Which one terminates the
+current function call?", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "input(", "ar": "input("}, {"k": "B", "en": "def", "ar": "def"}, {"k": "C", "en": "return", "ar": ""}, {"k": "D", "en": "print(", "ar": ""}], "ans": "C"}, {"id": 34, "sec": "S03", "type": "mcq", "q_en": "print() itself returns: print()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The displayed value", "ar": ""}, {"k": "B", "en": "None", "ar": ""}, {"k": "C", "en": "True", "ar": ""}, {"k": "D", "en": "A string", "ar": ""}], "ans": "B"}, {"id": 35, "sec": "S03", "type": "mcq", "q_en": "Which statement is TRUE?", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "print() does not terminate the enclosing function print(", "ar": ""}, {"k": "B", "en": "print() sends the value for further processing print(", "ar": ""}, {"k": "C", "en": "return cannot return an object return", "ar": ""}, {"k": "D", "en": "return only displays information return", "ar": ""}], "ans": "A"}, {"id": 36, "sec": "S04", "type": "mcq", "q_en": "OOP organizes software around: OOP", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Functions only", "ar": ""}, {"k": "B", "en": "Data tables only", "ar": ""}, {"k": "C", "en": "Loops and conditions", "ar": ""}, {"k": "D", "en": "Interacting objects combining data and behavior", "ar": "كائنات متفاعلة تجمع البيانات والسلوك"}], "ans": "D"}, {"id": 37, "sec": "S04", "type": "mcq", "q_en": "Which is an example of an
+ABSTRACT entity?
+(abstract)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A user account", "ar": "حساب مستخدم"}, {"k": "B", "en": "A car", "ar": "سيارة"}, {"k": "C", "en": "A keyboard", "ar": "لوحة مفاتيح"}, {"k": "D", "en": "A computer", "ar": "حاسوب"}], "ans": "A"}, {"id": 38, "sec": "S04", "type": "mcq", "q_en": "Which is an example of a
+PHYSICAL entity?
+(physical)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A role", "ar": "دور / صلاحية"}, {"k": "B", "en": "A car", "ar": "سيارة"}, {"k": "C", "en": "A user account", "ar": "حساب مستخدم"}, {"k": "D", "en": "A login attempt", "ar": "محاولة تسجيل دخول"}], "ans": "B"}, {"id": 39, "sec": "S04", "type": "mcq", "q_en": "The data of an object is
+represented by:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Arguments Arguments", "ar": "وسائط"}, {"k": "B", "en": "Classes Classes", "ar": ""}, {"k": "C", "en": "Attributes (state / characteristics) ) / Attributes", "ar": ""}, {"k": "D", "en": "Methods (actions) )Methods", "ar": ""}], "ans": "C"}, {"id": 40, "sec": "S04", "type": "mcq", "q_en": "The behavior of an object is
+represented by:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Variables only", "ar": ""}, {"k": "B", "en": "State", "ar": ""}, {"k": "C", "en": "Attributes Attributes", "ar": ""}, {"k": "D", "en": "Methods (actions / operations) ) / Methods", "ar": ""}], "ans": "D"}, {"id": 41, "sec": "S04", "type": "mcq", "q_en": "Identifying requirements, objects
+and interactions is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "OOP )OOP", "ar": ""}, {"k": "B", "en": "Testing", "ar": ""}, {"k": "C", "en": "OOD )OOD", "ar": ""}, {"k": "D", "en": "OOA ) OOA", "ar": ""}], "ans": "D"}, {"id": 42, "sec": "S04", "type": "mcq", "q_en": "Defining classes, behaviors,
+interfaces and relationships is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "OOA )OOA", "ar": ""}, {"k": "B", "en": "OOD ) OOD", "ar": ""}, {"k": "C", "en": "Debugging", "ar": ""}, {"k": "D", "en": "OOP )OOP", "ar": ""}], "ans": "B"}, {"id": 43, "sec": "S04", "type": "mcq", "q_en": "Implementing the design as a
+working program is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "OOA )OOA", "ar": ""}, {"k": "B", "en": "OOD )OOD", "ar": ""}, {"k": "C", "en": "OOP )OOP", "ar": ""}, {"k": "D", "en": "Analysis", "ar": ""}], "ans": "C"}, {"id": 44, "sec": "S04", "type": "mcq", "q_en": "The question \"What must the
+system do?\" belongs to:
+\" :", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Analysis (OOA", "ar": ""}, {"k": "B", "en": "Maintenance", "ar": ""}, {"k": "C", "en": "Programming (OOP", "ar": ""}, {"k": "D", "en": "Design (OOD", "ar": ""}], "ans": "A"}, {"id": 45, "sec": "S04", "type": "mcq", "q_en": "The question \"How should the
+system be organized?\" belongs
+to:
+\" :", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Analysis (OOA", "ar": ""}, {"k": "B", "en": "Testing", "ar": ""}, {"k": "C", "en": "Design (OOD", "ar": ""}, {"k": "D", "en": "Programming (OOP", "ar": ""}], "ans": "C"}, {"id": 46, "sec": "S04", "type": "mcq", "q_en": "In practice, analysis, design and
+implementation:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Never overlap", "ar": ""}, {"k": "B", "en": "Are the same activity", "ar": ""}, {"k": "C", "en": "Happen strictly once", "ar": ""}, {"k": "D", "en": "May overlap and be repeated", "ar": ""}], "ans": "D"}, {"id": 47, "sec": "S04", "type": "mcq", "q_en": "The main component in
+procedural programming is the:
+( :procedural", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Class", "ar": ""}, {"k": "B", "en": "Function", "ar": ""}, {"k": "C", "en": "Attribute", "ar": ""}, {"k": "D", "en": "Object", "ar": "كائن"}], "ans": "B"}, {"id": 48, "sec": "S04", "type": "mcq", "q_en": "The main component in OOP is
+the: OOP", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Object", "ar": "كائن"}, {"k": "B", "en": "Loop", "ar": ""}, {"k": "C", "en": "Module", "ar": ""}, {"k": "D", "en": "Function", "ar": ""}], "ans": "A"}, {"id": 49, "sec": "S04", "type": "mcq", "q_en": "In procedural programming,
+data and behavior are:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Organized together", "ar": ""}, {"k": "B", "en": "Often organized separately", "ar": ""}, {"k": "C", "en": "Always inside objects", "ar": ""}, {"k": "D", "en": "Not used", "ar": ""}], "ans": "B"}, {"id": 50, "sec": "S04", "type": "mcq", "q_en": "The design approach of
+procedural programming is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Task-oriented (Task-oriented", "ar": ""}, {"k": "B", "en": "Object-oriented", "ar": ""}, {"k": "C", "en": "Event-only", "ar": ""}, {"k": "D", "en": "Data-hiding", "ar": ""}], "ans": "A"}, {"id": 51, "sec": "S04", "type": "mcq", "q_en": "Reusability in OOP is achieved
+through:
+OOP", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Global variables", "ar": ""}, {"k": "B", "en": "Comments", "ar": ""}, {"k": "C", "en": "Functions only", "ar": ""}, {"k": "D", "en": "Classes and methods methods", "ar": ""}], "ans": "D"}, {"id": 52, "sec": "S04", "type": "mcq", "q_en": "Regarding Python: :Python", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Only OOP is allowed OOP", "ar": ""}, {"k": "B", "en": "They cannot be mixed", "ar": ""}, {"k": "C", "en": "Both procedural and OOP can be used in the same application OOP", "ar": ""}, {"k": "D", "en": "Only procedural is allowed", "ar": ""}], "ans": "C"}, {"id": 53, "sec": "S05", "type": "mcq", "q_en": "A class is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A single variable", "ar": ""}, {"k": "B", "en": "A return value", "ar": ""}, {"k": "C", "en": "A blueprint defining common characteristics and behaviors", "ar": ""}, {"k": "D", "en": "A function argument", "ar": ""}], "ans": "C"}, {"id": 54, "sec": "S05", "type": "mcq", "q_en": "An object is:( object", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A specific instance of a class", "ar": "نسخة محددة من كلاس"}, {"k": "B", "en": "A blueprint", "ar": ""}, {"k": "C", "en": "A parameter", "ar": ""}, {"k": "D", "en": "A keyword", "ar": ""}], "ans": "A"}, {"id": 55, "sec": "S05", "type": "mcq", "q_en": "Objects created from the same
+class:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Cannot call methods methods", "ar": ""}, {"k": "B", "en": "Must have identical data", "ar": ""}, {"k": "C", "en": "Share one username username", "ar": ""}, {"k": "D", "en": "Each maintain their own instance data", "ar": ""}], "ans": "D"}, {"id": 56, "sec": "S05", "type": "mcq", "q_en": "Creating objects from a class is
+called:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Inheritance Inheritance", "ar": ""}, {"k": "B", "en": "Instantiation Instantiation", "ar": ""}, {"k": "C", "en": "Encapsulation Encapsulation", "ar": ""}, {"k": "D", "en": "Abstraction Abstraction", "ar": ""}], "ans": "B"}, {"id": 57, "sec": "S05", "type": "mcq", "q_en": "In Figure 6, user1, user2, user3
+are:
+user1 6
+:user3 user2", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Objects", "ar": "كائنات"}, {"k": "B", "en": "Attributes", "ar": "خصائص / سمات"}, {"k": "C", "en": "Methods methods", "ar": "توابع / دوال"}, {"k": "D", "en": "Classes", "ar": "كلاسات"}], "ans": "A"}, {"id": 58, "sec": "S05", "type": "mcq", "q_en": "Attributes are also called: Attributes", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Parameters Parameters", "ar": "معاملات"}, {"k": "B", "en": "Constructors Constructors", "ar": "بواني (Constructors)"}, {"k": "C", "en": "Member functions Member functions", "ar": "دوال الأعضاء"}, {"k": "D", "en": "Data members Data members", "ar": "أعضاء البيانات"}], "ans": "D"}, {"id": 59, "sec": "S05", "type": "mcq", "q_en": "Methods are also called: Methods", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Instances Instances", "ar": "نسخ / كائنات"}, {"k": "B", "en": "Data members Data members", "ar": "أعضاء البيانات"}, {"k": "C", "en": "Member functions Member functions", "ar": "دوال الأعضاء"}, {"k": "D", "en": "Arguments Arguments", "ar": "وسائط"}], "ans": "C"}, {"id": 60, "sec": "S05", "type": "mcq", "q_en": "In the User class diagram, which
+is a method?
+User
+method", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "role", "ar": ""}, {"k": "B", "en": "describe_user(", "ar": ""}, {"k": "C", "en": "user1", "ar": ""}, {"k": "D", "en": "username", "ar": ""}], "ans": "B"}, {"id": 61, "sec": "S05", "type": "mcq", "q_en": "In the User class diagram, which
+is an attribute?
+User
+attribute", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "User(", "ar": ""}, {"k": "B", "en": "role", "ar": ""}, {"k": "C", "en": "greet_user(", "ar": ""}, {"k": "D", "en": "describe_user(", "ar": ""}], "ans": "B"}, {"id": 62, "sec": "S05", "type": "mcq", "q_en": "Which is TRUE about a class?", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "It is an instance instance", "ar": ""}, {"k": "B", "en": "It is created from an object", "ar": ""}, {"k": "C", "en": "It describes a type of entity", "ar": ""}, {"k": "D", "en": "It represents one particular entity", "ar": ""}], "ans": "C"}, {"id": 63, "sec": "S05", "type": "mcq", "q_en": "Which is TRUE about an object?", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "It contains specific instance data", "ar": ""}, {"k": "B", "en": "It is only a definition", "ar": ""}, {"k": "C", "en": "It describes a type, not an entity", "ar": ""}, {"k": "D", "en": "It cannot have methods methods", "ar": ""}], "ans": "A"}, {"id": 64, "sec": "S05", "type": "mcq", "q_en": "In the line user1 = User(\"Ahmed\"): user1 =
+:User(\"Ahmed\")", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "user1 is a class user1", "ar": ""}, {"k": "B", "en": "\"Ahmed\" is a method method Ahmed\"", "ar": ""}, {"k": "C", "en": "User is an object User", "ar": ""}, {"k": "D", "en": "user1 refers to a new User object User user1", "ar": ""}], "ans": "D"}, {"id": 65, "sec": "S05", "type": "mcq", "q_en": "__init__() is used to: __init__()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Define a class name", "ar": ""}, {"k": "B", "en": "Delete an object", "ar": ""}, {"k": "C", "en": "Initialize the attributes of a new object", "ar": ""}, {"k": "D", "en": "Print an object", "ar": ""}], "ans": "C"}, {"id": 66, "sec": "S05", "type": "mcq", "q_en": "self refers to: self", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The return value", "ar": ""}, {"k": "B", "en": "The parent function", "ar": "الدالة الأب"}, {"k": "C", "en": "The class name", "ar": ""}, {"k": "D", "en": "The current instance", "ar": "النسخة الحالية"}], "ans": "D"}, {"id": 67, "sec": "S05", "type": "mcq", "q_en": "What is the output?
+class User:
+def __init__(self, username):
+self.username = username
+def greet_user(self):
+print(\"Hello, \" + self.username)
+user2 = User(\"Sara\")
+user2.greet_user()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Hello, username", "ar": ""}, {"k": "B", "en": "Hello, Sara", "ar": ""}, {"k": "C", "en": "Error", "ar": ""}, {"k": "D", "en": "Hello, self", "ar": ""}], "ans": "B"}, {"id": 68, "sec": "S06", "type": "mcq", "q_en": "Which are the four fundamental
+principles of OOP?
+OOP", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Encapsulation, Abstraction, Inheritance, Polymorphism", "ar": "التغليف، التجريد، الوراثة، تعدد الأشكال — التغليف"}, {"k": "B", "en": "Encapsulation, Compilation, Inheritance, Iteration", "ar": "التغليف، الترجمة، الوراثة، التكرار — التغليف"}, {"k": "C", "en": "Class, Object, Method, Attribute", "ar": "الكلاس، الكائن، التابع، السمة"}, {"k": "D", "en": "Abstraction, Recursion, Polymorphism, Modularity", "ar": "التجريد، الاستدعاء الذاتي، تعدد الأشكال، النمطية — النمطية / التقسيم إلى وحدات"}], "ans": "A"}, {"id": 69, "sec": "S06", "type": "mcq", "q_en": "Combining data and related
+methods within one object is:
+methods", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Encapsulation ) Encapsulation", "ar": "التغليف"}, {"k": "B", "en": "Abstraction )Abstraction", "ar": "التجريد"}, {"k": "C", "en": "Inheritance )Inheritance", "ar": "الوراثة"}, {"k": "D", "en": "Polymorphism ) Polymorphism", "ar": "تعدد الأشكال"}], "ans": "A"}, {"id": 70, "sec": "S06", "type": "mcq", "q_en": "Representing essential features
+and omitting unnecessary
+details is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Encapsulation )Encapsulation", "ar": "التغليف"}, {"k": "B", "en": "Inheritance )Inheritance", "ar": "الوراثة"}, {"k": "C", "en": "Polymorphism ) Polymorphism", "ar": "تعدد الأشكال"}, {"k": "D", "en": "Abstraction ) Abstraction", "ar": "التجريد"}], "ans": "D"}, {"id": 71, "sec": "S06", "type": "mcq", "q_en": "A class obtaining attributes and methods from another class is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Encapsulation", "ar": ""}, {"k": "B", "en": "Polymorphism ) Polymorphism", "ar": ""}, {"k": "C", "en": "Inheritance )Inheritance", "ar": ""}, {"k": "D", "en": "Abstraction )Abstraction", "ar": ""}], "ans": "C"}, {"id": 72, "sec": "S06", "type": "mcq", "q_en": "A common interface supporting different behaviors is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Abstraction", "ar": "التجريد"}, {"k": "B", "en": "Polymorphism )Polymorphism", "ar": "تعدد الأشكال"}, {"k": "C", "en": "Inheritance )Inheritance", "ar": "الوراثة"}, {"k": "D", "en": "Instantiation ) Instantiation", "ar": "إنشاء النسخ / الكائنات"}], "ans": "B"}, {"id": 73, "sec": "S06", "type": "mcq", "q_en": "\"Public Interface / Internal
+Details\" illustrates:
+\"Public Interface /
+:Internal Details\"", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Polymorphism Polymorphism", "ar": "تعدد الأشكال"}, {"k": "B", "en": "Abstraction Abstraction", "ar": "التجريد"}, {"k": "C", "en": "Instantiation Instantiation", "ar": "إنشاء النسخ / الكائنات"}, {"k": "D", "en": "Inheritance Inheritance", "ar": "الوراثة"}], "ans": "B"}, {"id": 74, "sec": "S06", "type": "mcq", "q_en": "\"Base Class, Child A, Child B\"
+illustrates:
+\"Base Class, Child A,
+:Child B\"", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Abstraction Abstraction", "ar": "التجريد"}, {"k": "B", "en": "Encapsulation Encapsulation", "ar": "التغليف"}, {"k": "C", "en": "Inheritance Inheritance", "ar": "الوراثة"}, {"k": "D", "en": "Polymorphism Polymorphism", "ar": "تعدد الأشكال"}], "ans": "C"}, {"id": 75, "sec": "S06", "type": "mcq", "q_en": "\"action() giving Behavior A or
+Behavior B\" illustrates:
+action()
+\"Behavior B Behavior A", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Inheritance Inheritance", "ar": ""}, {"k": "B", "en": "Encapsulation Encapsulation", "ar": ""}, {"k": "C", "en": "Abstraction Abstraction", "ar": ""}, {"k": "D", "en": "Polymorphism Polymorphism", "ar": ""}], "ans": "D"}, {"id": 76, "sec": "S07", "type": "mcq", "q_en": "What happens here?
+def greet_user():
+print(\"Welcome\")
+greet_user()
+greet_user()
+greet_user()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Welcome is printed three times Welcome", "ar": ""}, {"k": "B", "en": "Welcome is printed once Welcome", "ar": ""}, {"k": "C", "en": "Nothing is printed", "ar": ""}, {"k": "D", "en": "An error occurs", "ar": ""}], "ans": "A"}, {"id": 77, "sec": "S07", "type": "mcq", "q_en": "What is the output?
+def describe_user(username, department):
+print(\"Department: \" + department)
+describe_user(\"Ahmed\", \"Cybersecurity\")", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "TypeError", "ar": ""}, {"k": "B", "en": "Department: department", "ar": ""}, {"k": "C", "en": "Department: Cybersecurity", "ar": ""}, {"k": "D", "en": "Department: Ahmed", "ar": ""}], "ans": "C"}, {"id": 78, "sec": "S07", "type": "mcq", "q_en": "What is printed?
+def add_numbers(a, b):
+result = a + b
+return result
+total = add_numbers(15, 25)
+print(total)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "", "ar": ""}, {"k": "B", "en": "None", "ar": ""}, {"k": "C", "en": "15", "ar": ""}, {"k": "D", "en": "result", "ar": ""}], "ans": "A"}, {"id": 79, "sec": "S07", "type": "mcq", "q_en": "What is the output?
+def name(first, last):
+full = first + \" \" + last
+return full.title()
+print(name(\"ahmed\", \"ali\"))", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "AHMED ALI", "ar": ""}, {"k": "B", "en": "Ahmed Ali", "ar": ""}, {"k": "C", "en": "ahmed ali", "ar": ""}, {"k": "D", "en": "Ahmed ali", "ar": ""}], "ans": "B"}, {"id": 80, "sec": "S07", "type": "mcq", "q_en": "The .title() method in Example 6: :6 title()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Returns the string length", "ar": ""}, {"k": "B", "en": "Removes spaces", "ar": ""}, {"k": "C", "en": "Converts all letters to uppercase", "ar": ""}, {"k": "D", "en": "Capitalizes the first letter of each word", "ar": ""}], "ans": "D"}, {"id": 81, "sec": "S07", "type": "mcq", "q_en": "What is printed?
+def display_user(username, role=\"Student\"):
+print(role)
+display_user(\"Sara\", \"Admin\")", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "TypeError", "ar": ""}, {"k": "B", "en": "Admin", "ar": ""}, {"k": "C", "en": "Student", "ar": ""}, {"k": "D", "en": "Sara", "ar": ""}], "ans": "B"}, {"id": 82, "sec": "S07", "type": "mcq", "q_en": "What is printed?
+def display_user(username, role=\"Student\"):
+print(role)
+display_user(\"Ahmed\")", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Student", "ar": ""}, {"k": "B", "en": "TypeError", "ar": ""}, {"k": "C", "en": "Ahmed", "ar": ""}, {"k": "D", "en": "Admin", "ar": ""}], "ans": "A"}, {"id": 83, "sec": "S07", "type": "mcq", "q_en": "In a positional-or-keyword
+parameter list, required
+parameters must:
+(positional-or-keyword)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Follow default parameters", "ar": ""}, {"k": "B", "en": "Be keyword only keyword", "ar": ""}, {"k": "C", "en": "Have default values", "ar": "القيم الافتراضية"}, {"k": "D", "en": "Precede parameters with default values", "ar": "القيم الافتراضية"}], "ans": "D"}, {"id": 84, "sec": "S07", "type": "mcq", "q_en": "def display_user(role=\"Student\",
+username): produces:
+def
+display_user(role=\"Student\",
+: username)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "No error", "ar": ""}, {"k": "B", "en": "IndentationError", "ar": ""}, {"k": "C", "en": "SyntaxError", "ar": ""}, {"k": "D", "en": "TypeError", "ar": ""}], "ans": "C"}, {"id": 85, "sec": "S07", "type": "mcq", "q_en": "Example 8 build_profile()
+returns a:
+build_profile()
+:8", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Object of class User User", "ar": ""}, {"k": "B", "en": "List", "ar": ""}, {"k": "C", "en": "String", "ar": ""}, {"k": "D", "en": "Dictionary", "ar": ""}], "ans": "D"}, {"id": 86, "sec": "S07", "type": "mcq", "q_en": "What is printed?
+def build_profile(username, role=\"Student\"):
+return {\"username\": username, \"role\": role}
+print(build_profile(\"Sara\", \"Admin\"))", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "['Sara', 'Admin']", "ar": ""}, {"k": "B", "en": "Sara Admin", "ar": ""}, {"k": "C", "en": "{'username': 'Sara', 'role': 'Admin'}", "ar": ""}, {"k": "D", "en": "{'username': 'Sara', 'role': 'Student'}", "ar": ""}], "ans": "C"}, {"id": 87, "sec": "S07", "type": "mcq", "q_en": "What will classes and objects
+add compared with a returned
+dictionary?", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Making code shorter in every case", "ar": ""}, {"k": "B", "en": "Combining data with associated methods methods", "ar": ""}, {"k": "C", "en": "Preventing functions", "ar": ""}, {"k": "D", "en": "Removing all data", "ar": ""}], "ans": "B"}, {"id": 88, "sec": "S08", "type": "mcq", "q_en": "def check_attempts(attempts,
+max_attempts=3): which
+parameter is optional?
+def
+check_attempts(attempts,
+: max_attempts=3)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "max_attempts", "ar": ""}, {"k": "B", "en": "neither", "ar": ""}, {"k": "C", "en": "both", "ar": ""}, {"k": "D", "en": "attempts", "ar": ""}], "ans": "A"}, {"id": 89, "sec": "S08", "type": "mcq", "q_en": "With attempts >= max_attempts
+the function returns:
+attempts >=
+:max_attempts", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "\"Attempts remaining\"", "ar": ""}, {"k": "B", "en": "\"Attempt limit reached\"", "ar": ""}, {"k": "C", "en": "0", "ar": ""}, {"k": "D", "en": "None", "ar": ""}], "ans": "B"}, {"id": 90, "sec": "S08", "type": "mcq", "q_en": "check_attempts(1) returns: check_attempts(1)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "2", "ar": ""}, {"k": "B", "en": "\"Attempt limit reached\"", "ar": "تم الوصول إلى حد المحاولات"}, {"k": "C", "en": "None", "ar": ""}, {"k": "D", "en": "\"Attempts remaining\"", "ar": "تبقّت محاولات"}], "ans": "D"}, {"id": 91, "sec": "S08", "type": "mcq", "q_en": "check_attempts(3) returns: check_attempts(3)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "\"Attempt limit reached\"", "ar": "تم الوصول إلى حد المحاولات"}, {"k": "B", "en": "0", "ar": ""}, {"k": "C", "en": "\"Attempts remaining\"", "ar": "تبقّت محاولات"}, {"k": "D", "en": "Error", "ar": ""}], "ans": "A"}, {"id": 92, "sec": "S08", "type": "mcq", "q_en": "check_attempts(4, 5) returns: check_attempts(4, 5)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "TypeError", "ar": ""}, {"k": "B", "en": "\"Attempt limit reached\"", "ar": "تم الوصول إلى حد المحاولات"}, {"k": "C", "en": "\"Attempts remaining\"", "ar": "تبقّت محاولات"}, {"k": "D", "en": "1", "ar": ""}], "ans": "C"}, {"id": 93, "sec": "S08", "type": "mcq", "q_en": "The type of value returned by
+check_attempts is:
+:check_attempts", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Integer Integer", "ar": ""}, {"k": "B", "en": "Boolean Boolean", "ar": ""}, {"k": "C", "en": "Dictionary Dictionary", "ar": ""}, {"k": "D", "en": "String String", "ar": ""}], "ans": "D"}, {"id": 94, "sec": "S08", "type": "mcq", "q_en": "The login checker in the lecture
+is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "", "ar": ""}, {"k": "B", "en": "A secure authentication system", "ar": ""}, {"k": "C", "en": "An encryption tool", "ar": ""}, {"k": "D", "en": "A complete account-lockout system", "ar": ""}], "ans": "A"}, {"id": 95, "sec": "S09", "type": "mcq", "q_en": "A function is defined but never called. Result:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Runtime error", "ar": ""}, {"k": "B", "en": "No output is produced", "ar": ""}, {"k": "C", "en": "It runs automatically", "ar": ""}, {"k": "D", "en": "SyntaxError", "ar": ""}], "ans": "B"}, {"id": 96, "sec": "S09", "type": "mcq", "q_en": "Calling greet_user() when
+defined as
+greet_user(username) raises:
+greet_user()
+greet_user(username)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "IndentationError", "ar": ""}, {"k": "B", "en": "SyntaxError", "ar": ""}, {"k": "C", "en": "TypeError", "ar": ""}, {"k": "D", "en": "AttributeError", "ar": ""}], "ans": "C"}, {"id": 97, "sec": "S09", "type": "mcq", "q_en": "A function body that is not indented raises:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "ValueError", "ar": ""}, {"k": "B", "en": "IndentationError", "ar": ""}, {"k": "C", "en": "AttributeError", "ar": ""}, {"k": "D", "en": "TypeError", "ar": ""}], "ans": "B"}, {"id": 98, "sec": "S09", "type": "mcq", "q_en": "describe_user(\"Admin\",
+\"Ahmed\") for (username, role):
+describe_user(\"Admin\",
+username, Ahmed\")
+:(role", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Runs but gives wrong output (values swapped)", "ar": ""}, {"k": "B", "en": "Raises TypeError TypeError", "ar": ""}, {"k": "C", "en": "Raises SyntaxError SyntaxError", "ar": ""}, {"k": "D", "en": "Corrects the order automatically", "ar": ""}], "ans": "A"}, {"id": 99, "sec": "S09", "type": "mcq", "q_en": "What is printed?
+def add_numbers(a, b):
+result = a + b
+total = add_numbers(5, 3)
+print(total)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "0", "ar": ""}, {"k": "B", "en": "8", "ar": ""}, {"k": "C", "en": "None", "ar": ""}, {"k": "D", "en": "Error", "ar": ""}], "ans": "B"}, {"id": 100, "sec": "S10", "type": "mcq", "q_en": "What does add(5) return for def
+add(a, b=3): return a+b ?
+def add(5)
+add(a, b=3): return a+b", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "5", "ar": ""}, {"k": "B", "en": "3", "ar": ""}, {"k": "C", "en": "TypeError", "ar": ""}, {"k": "D", "en": "8", "ar": ""}], "ans": "D"}, {"id": 101, "sec": "S10", "type": "mcq", "q_en": "Exercise 6:
+remaining_attempts(n, limit=3)
+when n=1 should return:
+:6
+remaining_attempts(n,
+n=1 limit=3)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "3", "ar": ""}, {"k": "B", "en": "0", "ar": ""}, {"k": "C", "en": "2", "ar": ""}, {"k": "D", "en": "1", "ar": ""}], "ans": "C"}, {"id": 102, "sec": "S10", "type": "mcq", "q_en": "In Exercise 6, if attempts = 4 and
+limit = 3, the function returns:
+attempts = 4 6
+:limit = 3", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "0", "ar": ""}, {"k": "B", "en": "1", "ar": ""}, {"k": "C", "en": "-1", "ar": ""}, {"k": "D", "en": "None", "ar": ""}], "ans": "A"}, {"id": 103, "sec": "S10", "type": "mcq", "q_en": "With add, subtract, multiply,
+divide tested on 20 and 5, divide
+returns:
+subtract add
+5 20 divide multiply
+:divide", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "1", "ar": ""}, {"k": "B", "en": "", "ar": ""}, {"k": "C", "en": "", "ar": ""}, {"k": "D", "en": "4.0", "ar": ""}], "ans": "D"}, {"id": 104, "sec": "S10", "type": "mcq", "q_en": "The OOP definition in the
+summary: OOP", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A variable in a definition", "ar": ""}, {"k": "B", "en": "A programming approach based on interacting objects", "ar": ""}, {"k": "C", "en": "A method of writing loops", "ar": ""}, {"k": "D", "en": "A reusable block of code 11", "ar": ""}], "ans": "B"}, {"id": 105, "sec": "S11", "type": "mcq", "q_en": "A class definition begins with:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The keyword function", "ar": ""}, {"k": "B", "en": "The keyword class, a name and a colon class", "ar": ""}, {"k": "C", "en": "The keyword object object", "ar": ""}, {"k": "D", "en": "The keyword def def", "ar": ""}], "ans": "B"}, {"id": 106, "sec": "S11", "type": "mcq", "q_en": "According to the lecture, a class
+name should be:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Capitalized", "ar": ""}, {"k": "B", "en": "A number", "ar": ""}, {"k": "C", "en": "All lowercase with spaces", "ar": ""}, {"k": "D", "en": "Starting with self self", "ar": ""}], "ans": "A"}, {"id": 107, "sec": "S11", "type": "mcq", "q_en": "The recommended indentation
+is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "One space per level", "ar": ""}, {"k": "B", "en": "No indentation", "ar": ""}, {"k": "C", "en": "Eight spaces only", "ar": ""}, {"k": "D", "en": "Four spaces per level", "ar": ""}], "ans": "D"}, {"id": 108, "sec": "S11", "type": "mcq", "q_en": "An empty class can use which
+placeholder?", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "return", "ar": ""}, {"k": "B", "en": "continue", "ar": ""}, {"k": "C", "en": "pass", "ar": ""}, {"k": "D", "en": "None", "ar": ""}], "ans": "C"}, {"id": 109, "sec": "S11", "type": "mcq", "q_en": "How many classes and instances
+are created?
+class Point:
+pass
+p1 = Point()
+p2 = Point()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "2 classes, 2 instances", "ar": ""}, {"k": "B", "en": "1 class, 2 instances", "ar": ""}, {"k": "C", "en": "2 classes, 1 instance", "ar": ""}, {"k": "D", "en": "1 class, 1 instance", "ar": ""}], "ans": "B"}, {"id": 110, "sec": "S11", "type": "mcq", "q_en": "The variables p1 and p2 refer to: p2 p1", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Two distinct instances", "ar": "نسختان منفصلتان"}, {"k": "B", "en": "The same single instance", "ar": "النسخة نفسها"}, {"k": "C", "en": "The class itself", "ar": ""}, {"k": "D", "en": "Two classes", "ar": "كلاسان"}], "ans": "A"}, {"id": 111, "sec": "S11", "type": "mcq", "q_en": "Attributes describe: Attributes", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "File names only", "ar": ""}, {"k": "B", "en": "Loop behavior", "ar": ""}, {"k": "C", "en": "Function calls", "ar": ""}, {"k": "D", "en": "Object state", "ar": ""}], "ans": "D"}, {"id": 112, "sec": "S11", "type": "mcq", "q_en": "p1.x = 5 uses: p1.x = 5", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A class definition", "ar": ""}, {"k": "B", "en": "A method call method", "ar": ""}, {"k": "C", "en": "Dot notation to assign an attribute Dot notation", "ar": ""}, {"k": "D", "en": "A keyword argument keyword argument", "ar": ""}], "ans": "C"}, {"id": 113, "sec": "S11", "type": "mcq", "q_en": "Although Python allows adding
+attributes later, it is preferable
+to:
+Python", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Use only global variables", "ar": ""}, {"k": "B", "en": "Add them randomly", "ar": ""}, {"k": "C", "en": "Never use attributes", "ar": ""}, {"k": "D", "en": "Initialize attributes consistently", "ar": ""}], "ans": "D"}, {"id": 114, "sec": "S11", "type": "mcq", "q_en": "An instance attribute: :instance", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Belongs to a particular instance", "ar": ""}, {"k": "B", "en": "Cannot be changed", "ar": ""}, {"k": "C", "en": "Is defined only outside the program", "ar": ""}, {"k": "D", "en": "Is shared by all through the class", "ar": ""}], "ans": "A"}, {"id": 115, "sec": "S11", "type": "mcq", "q_en": "A class attribute is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Defined only inside a method", "ar": ""}, {"k": "B", "en": "Defined only with self in __init__ self __init__", "ar": ""}, {"k": "C", "en": "Defined in the class body and shared through the class", "ar": ""}, {"k": "D", "en": "A local variable", "ar": ""}], "ans": "C"}, {"id": 116, "sec": "S11", "type": "mcq", "q_en": "Assigning a name on an instance
+that matches a class attribute:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Raises SyntaxError SyntaxError", "ar": ""}, {"k": "B", "en": "Can shadow the class attribute", "ar": ""}, {"k": "C", "en": "Always deletes the class attribute", "ar": ""}, {"k": "D", "en": "Changes it for all instances", "ar": ""}], "ans": "B"}, {"id": 117, "sec": "S11", "type": "mcq", "q_en": "In class Contact, which is a class
+attribute?
+class Contact", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "email", "ar": ""}, {"k": "B", "en": "self", "ar": ""}, {"k": "C", "en": "all_contacts", "ar": ""}, {"k": "D", "en": "name", "ar": ""}], "ans": "C"}, {"id": 118, "sec": "S11", "type": "mcq", "q_en": "What is printed?
+class Contact:
+all_contacts = []
+def __init__(self, name):
+self.name = name
+Contact.all_contacts.append(self)
+c1 = Contact(\"A\")
+c2 = Contact(\"B\")
+print(len(c1.all_contacts))", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "0", "ar": ""}, {"k": "B", "en": "Error", "ar": ""}, {"k": "C", "en": "1", "ar": ""}, {"k": "D", "en": "2", "ar": ""}], "ans": "D"}, {"id": 119, "sec": "S11", "type": "mcq", "q_en": "After creating a third Contact,
+len(Contact.all_contacts) is:
+Contact
+len(Contact.all_contacts)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "0", "ar": ""}, {"k": "B", "en": "3", "ar": ""}, {"k": "C", "en": "1", "ar": ""}, {"k": "D", "en": "2", "ar": ""}], "ans": "B"}, {"id": 120, "sec": "S12", "type": "mcq", "q_en": "An ordinary instance method is: instance method", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "", "ar": ""}, {"k": "B", "en": "A constructor only constructor", "ar": ""}, {"k": "C", "en": "A class attribute", "ar": ""}, {"k": "D", "en": "A function outside any class", "ar": ""}], "ans": "A"}, {"id": 121, "sec": "S12", "type": "mcq", "q_en": "A method may:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Read attributes, modify state, or return a value", "ar": ""}, {"k": "B", "en": "Never return a value", "ar": ""}, {"k": "C", "en": "Only print text", "ar": ""}, {"k": "D", "en": "Only read attributes", "ar": ""}], "ans": "A"}, {"id": 122, "sec": "S12", "type": "mcq", "q_en": "The conventional first parameter
+of an instance method is:
+:instance method", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "cls", "ar": ""}, {"k": "B", "en": "this", "ar": "this"}, {"k": "C", "en": "me", "ar": "me"}, {"k": "D", "en": "self", "ar": ""}], "ans": "D"}, {"id": 123, "sec": "S12", "type": "mcq", "q_en": "When calling p.move(8, 2), self is
+supplied:
+p.move(8, 2)
+:self", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Manually by the programmer", "ar": ""}, {"k": "B", "en": "Automatically by Python as p p Python", "ar": ""}, {"k": "C", "en": "As the class Point Point", "ar": ""}, {"k": "D", "en": "As the value 8 8", "ar": ""}], "ans": "B"}, {"id": 124, "sec": "S12", "type": "mcq", "q_en": "p.move(8, 2) is equivalent to: p.move(8, 2)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "p.move(p, 8, 2", "ar": ""}, {"k": "B", "en": "Point.move(8, 2", "ar": ""}, {"k": "C", "en": "Point.move(p, 8, 2", "ar": ""}, {"k": "D", "en": "move.Point(p, 8, 2", "ar": ""}], "ans": "C"}, {"id": 125, "sec": "S12", "type": "mcq", "q_en": "p.move(p, 8, 2) is: p.move(p, 8, 2)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Correct only for class attributes", "ar": ""}, {"k": "B", "en": "Correct and equivalent", "ar": ""}, {"k": "C", "en": "Wrong: p is passed twice (too many arguments, TypeError) )p", "ar": ""}, {"k": "D", "en": "A SyntaxError SyntaxError", "ar": ""}], "ans": "C"}, {"id": 126, "sec": "S12", "type": "mcq", "q_en": "In self.x = x, the left side self.x is: self.x = x
+:self.x", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A method method", "ar": ""}, {"k": "B", "en": "The local parameter", "ar": ""}, {"k": "C", "en": "A class name", "ar": ""}, {"k": "D", "en": "An attribute of the object", "ar": ""}], "ans": "D"}, {"id": 127, "sec": "S12", "type": "mcq", "q_en": "In self.x = x, the right side x is: x self.x = x", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The local parameter", "ar": ""}, {"k": "B", "en": "The object attribute", "ar": ""}, {"k": "C", "en": "A global constant", "ar": ""}, {"k": "D", "en": "A class attribute", "ar": ""}], "ans": "A"}, {"id": 128, "sec": "S12", "type": "mcq", "q_en": "car.odometer_reading (only
+reading it) is an example of:
+car.odometer_reading
+) (", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Returning from a method method", "ar": ""}, {"k": "B", "en": "Reading an attribute", "ar": ""}, {"k": "C", "en": "Direct assignment", "ar": ""}, {"k": "D", "en": "Update via method method", "ar": ""}], "ans": "B"}, {"id": 129, "sec": "S12", "type": "mcq", "q_en": "car.odometer_reading = 23 is: car.odometer_reading = 23", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Instantiation", "ar": ""}, {"k": "B", "en": "Direct assignment", "ar": ""}, {"k": "C", "en": "Reading", "ar": ""}, {"k": "D", "en": "Update via method method", "ar": ""}], "ans": "B"}, {"id": 130, "sec": "S12", "type": "mcq", "q_en": "car.update_odometer(100) is: car.update_odometer(100)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Reading an attribute", "ar": ""}, {"k": "B", "en": "Object creation", "ar": ""}, {"k": "C", "en": "Direct assignment", "ar": ""}, {"k": "D", "en": "Update via method method", "ar": ""}], "ans": "D"}, {"id": 131, "sec": "S12", "type": "mcq", "q_en": "car.get_descriptive_name() is
+used to:
+car.get_descriptive_name()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Return information", "ar": ""}, {"k": "B", "en": "Delete the car", "ar": ""}, {"k": "C", "en": "Assign mileage", "ar": ""}, {"k": "D", "en": "Create a class", "ar": ""}], "ans": "A"}, {"id": 132, "sec": "S12", "type": "mcq", "q_en": "Validation inside a method (e.g.
+rejecting lower mileage):
+)method
+(:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Deletes the attribute", "ar": ""}, {"k": "B", "en": "Prevents any direct assignment", "ar": ""}, {"k": "C", "en": "Does not stop a caller from modifying the public attribute directly", "ar": ""}, {"k": "D", "en": "Makes the attribute private private", "ar": ""}], "ans": "C"}, {"id": 133, "sec": "S12", "type": "mcq", "q_en": "The difference between
+greet(name) and user.greet() is:
+greet(name)
+:user.greet()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The method cannot return method", "ar": ""}, {"k": "B", "en": "The function receives the name explicitly; the method gets it from the object method", "ar": ""}, {"k": "C", "en": "They print different text", "ar": ""}, {"k": "D", "en": "The function needs self self", "ar": ""}], "ans": "B"}, {"id": 134, "sec": "S13", "type": "mcq", "q_en": "In Python, which creates or
+returns an instance?
+Python", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "__init__", "ar": ""}, {"k": "B", "en": "self", "ar": ""}, {"k": "C", "en": "__del__", "ar": ""}, {"k": "D", "en": "__new__", "ar": ""}], "ans": "D"}, {"id": 135, "sec": "S13", "type": "mcq", "q_en": "Which initializes the instance?( initialize", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "__init__", "ar": ""}, {"k": "B", "en": "pass", "ar": ""}, {"k": "C", "en": "del", "ar": ""}, {"k": "D", "en": "__new__", "ar": ""}], "ans": "A"}, {"id": 136, "sec": "S13", "type": "mcq", "q_en": "The correct lifecycle order is:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Use object, __new__, __init____new__ __init__", "ar": ""}, {"k": "B", "en": "__init__, class call, use, __new__ __init__ __new__", "ar": ""}, {"k": "C", "en": "Class call, __new__, __init__, use object __new__ __init__", "ar": ""}, {"k": "D", "en": "Class call, __init__, __new__, use object __init__ __new__", "ar": ""}], "ans": "C"}, {"id": 137, "sec": "S13", "type": "mcq", "q_en": "Ordinary class definitions
+usually customize:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Neither is ever allowed", "ar": ""}, {"k": "B", "en": "Both always", "ar": ""}, {"k": "C", "en": "Only __new__ __new__", "ar": ""}, {"k": "D", "en": "Only __init__ __init__", "ar": ""}], "ans": "D"}, {"id": 138, "sec": "S13", "type": "mcq", "q_en": "When no references remain, the
+object is subject to:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A SyntaxError SyntaxError", "ar": ""}, {"k": "B", "en": "Automatic memory reclamation", "ar": "استرجاع تلقائي للذاكرة"}, {"k": "C", "en": "Immediate guaranteed deletion at a fixed time", "ar": ""}, {"k": "D", "en": "Conversion to a class", "ar": ""}], "ans": "B"}, {"id": 139, "sec": "S13", "type": "mcq", "q_en": "The return value of __init__
+must be:
+__init__", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "self", "ar": ""}, {"k": "B", "en": "The new object", "ar": ""}, {"k": "C", "en": "None", "ar": ""}, {"k": "D", "en": "True", "ar": ""}], "ans": "C"}, {"id": 140, "sec": "S13", "type": "mcq", "q_en": "In Dog(\"Willie\", 6), the values are: Dog(\"Willie\", 6)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Two initialization arguments", "ar": ""}, {"k": "B", "en": "Two classes", "ar": "كلاسان"}, {"k": "C", "en": "Two methods two methods", "ar": ""}, {"k": "D", "en": "Two class attributes", "ar": ""}], "ans": "A"}, {"id": 141, "sec": "S13", "type": "mcq", "q_en": "What is printed?
+class Point:
+def __init__(self, x=0, y=0):
+self.x = x
+self.y = y
+p = Point()
+print(p.x, p.y)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "None None", "ar": ""}, {"k": "B", "en": "TypeError", "ar": ""}, {"k": "C", "en": "x y", "ar": ""}, {"k": "D", "en": "0 0", "ar": ""}], "ans": "D"}, {"id": 142, "sec": "S13", "type": "mcq", "q_en": "For the same Point class, Point(3)
+gives (x, y) =
+Point
+( =x, y Point(3)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "(0, 3", "ar": ""}, {"k": "B", "en": "(3, 0", "ar": ""}, {"k": "C", "en": "(3, 3", "ar": ""}, {"k": "D", "en": "TypeError", "ar": ""}], "ans": "B"}, {"id": 143, "sec": "S13", "type": "mcq", "q_en": "self.odometer_reading = 0 inside
+__init__ is:
+self.odometer_reading = 0
+__init__", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A fixed initial value needing no argument", "ar": ""}, {"k": "B", "en": "A class attribute", "ar": ""}, {"k": "C", "en": "A default parameter", "ar": ""}, {"k": "D", "en": "A method method", "ar": ""}], "ans": "A"}, {"id": 144, "sec": "S13", "type": "mcq", "q_en": "A default parameter differs from a fixed initial value because it:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Must be private", "ar": ""}, {"k": "B", "en": "Requires __new__ __new__", "ar": ""}, {"k": "C", "en": "Can be overridden by an argument in the class call", "ar": ""}, {"k": "D", "en": "Can never be changed", "ar": ""}], "ans": "C"}, {"id": 145, "sec": "S13", "type": "mcq", "q_en": "The first argument of __new__
+is: __new__", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The class (cls", "ar": ""}, {"k": "B", "en": "No argument", "ar": ""}, {"k": "C", "en": "The instance (self", "ar": ""}, {"k": "D", "en": "The return value", "ar": ""}], "ans": "A"}, {"id": 146, "sec": "S13", "type": "mcq", "q_en": "The first argument of __init__ is: __init__", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The module", "ar": ""}, {"k": "B", "en": "None", "ar": ""}, {"k": "C", "en": "The class (cls", "ar": ""}, {"k": "D", "en": "The instance (self", "ar": ""}], "ans": "D"}, {"id": 147, "sec": "S13", "type": "mcq", "q_en": "__new__ returns: :__new__", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Nothing, it only initializes", "ar": ""}, {"k": "B", "en": "An object", "ar": ""}, {"k": "C", "en": "A string", "ar": ""}, {"k": "D", "en": "None always None", "ar": ""}], "ans": "B"}, {"id": 148, "sec": "S13", "type": "mcq", "q_en": "The typical use of __new__ is: :__new__", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Ordinary class definitions", "ar": ""}, {"k": "B", "en": "Closing files", "ar": ""}, {"k": "C", "en": "Special construction behavior", "ar": ""}, {"k": "D", "en": "Printing objects 14 .del", "ar": ""}], "ans": "C"}, {"id": 149, "sec": "S14", "type": "mcq", "q_en": "p2 = p1 (p1 refers to a Point): p1 ) p2 = p1
+:(Point", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Creates a copy of the object", "ar": "ينشئ نسخة من الكائن"}, {"k": "B", "en": "Deletes p1 p1", "ar": ""}, {"k": "C", "en": "Creates a new class", "ar": "ينشئ كلاساً جديداً"}, {"k": "D", "en": "Adds a reference, not a new instance", "ar": "يضيف مرجعاً وليس نسخة جديدة"}], "ans": "D"}, {"id": 150, "sec": "S14", "type": "mcq", "q_en": "What is printed?
+p1 = Point(3, 5)
+p2 = p1
+del p1
+print(p2.x, p2.y)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "3 5", "ar": ""}, {"k": "B", "en": "None None", "ar": ""}, {"k": "C", "en": "NameError", "ar": ""}, {"k": "D", "en": "0 0", "ar": ""}], "ans": "A"}, {"id": 151, "sec": "S14", "type": "mcq", "q_en": "del p1, while p2 refers to the same
+object:
+p2 del p1", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Deletes p2 too p2", "ar": ""}, {"k": "B", "en": "Removes one name; the object is still accessible", "ar": ""}, {"k": "C", "en": "Deletes the class", "ar": ""}, {"k": "D", "en": "Destroys the object immediately", "ar": ""}], "ans": "B"}, {"id": 152, "sec": "S14", "type": "mcq", "q_en": "What happens here?
+p1 = Point(3, 5)
+p2 = p1
+del p1
+print(p1.x)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "0", "ar": ""}, {"k": "B", "en": "3", "ar": ""}, {"k": "C", "en": "NameError", "ar": ""}, {"k": "D", "en": "None", "ar": ""}], "ans": "C"}, {"id": 153, "sec": "S14", "type": "mcq", "q_en": "Objects can remain in memory
+while:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "They have default values", "ar": "القيم الافتراضية"}, {"k": "B", "en": "The class has no methods methods", "ar": ""}, {"k": "C", "en": "References to them exist", "ar": ""}, {"k": "D", "en": "Files are closed", "ar": ""}], "ans": "C"}, {"id": 154, "sec": "S14", "type": "mcq", "q_en": "After del p2 (last reference), the
+exact reclamation time:
+) ( del p2", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Is not observed or specified", "ar": ""}, {"k": "B", "en": "Is at program start", "ar": ""}, {"k": "C", "en": "Is exactly one second", "ar": ""}, {"k": "D", "en": "Is set by __init__ __init__", "ar": ""}], "ans": "A"}, {"id": 155, "sec": "S14", "type": "mcq", "q_en": "Memory reclamation and
+releasing external resources are:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Both done by del only del", "ar": ""}, {"k": "B", "en": "Both done by __init__ __init__", "ar": ""}, {"k": "C", "en": "The same thing", "ar": ""}, {"k": "D", "en": "Separate concerns", "ar": ""}], "ans": "D"}, {"id": 156, "sec": "S14", "type": "mcq", "q_en": "The with statement: :with", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Creates a destructor destructor", "ar": ""}, {"k": "B", "en": "Closes the file when the block ends, even if an exception occurs", "ar": "يغلق الملف عند انتهاء الكتلة حتى لو حدث استثناء"}, {"k": "C", "en": "Deletes the file", "ar": ""}, {"k": "D", "en": "Closes the file only if no error occurs", "ar": ""}], "ans": "B"}, {"id": 157, "sec": "S14", "type": "mcq", "q_en": "close() and the context-
+manager exit method are:
+context close()
+manager", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Resource-management mechanisms, not destructor equivalents destructor", "ar": ""}, {"k": "B", "en": "Garbage collectors Garbage collectors", "ar": ""}, {"k": "C", "en": "Destructors Destructors", "ar": ""}, {"k": "D", "en": "Constructors Constructors", "ar": ""}], "ans": "A"}, {"id": 158, "sec": "S14", "type": "mcq", "q_en": "In open(\"lab_note.txt\", \"w\"), the
+\"w\" mode means:
+open(\"lab_note.txt\",
+: w\" w\")", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Wait", "ar": ""}, {"k": "B", "en": "Open for writing", "ar": "فتح للكتابة"}, {"k": "C", "en": "Open a window", "ar": ""}, {"k": "D", "en": "Open for reading only", "ar": "فتح للقراءة فقط"}], "ans": "B"}, {"id": 159, "sec": "S14", "type": "mcq", "q_en": "Which special method is
+Python's finalizer (syllabus
+\"destructor\")?
+(finalizer
+destructor )Python", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "__init__", "ar": ""}, {"k": "B", "en": "__exit__", "ar": ""}, {"k": "C", "en": "__del__", "ar": ""}, {"k": "D", "en": "__new__", "ar": ""}], "ans": "C"}, {"id": 160, "sec": "S15", "type": "mcq", "q_en": "What is printed?
+class Point:
+pass
+p1 = Point()
+p2 = Point()
+p1.x = 5
+p2.x = 3
+p1.x = 9
+print(p1.x, p2.x)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "3 3", "ar": ""}, {"k": "B", "en": "9 9", "ar": ""}, {"k": "C", "en": "5 3", "ar": ""}, {"k": "D", "en": "9 3", "ar": ""}], "ans": "D"}, {"id": 161, "sec": "S15", "type": "mcq", "q_en": "After p = Point(); p.reset() (reset
+sets x and y to 0), the output of
+print(p.x, p.y) is:
+p = Point(); p.reset()
+(y x reset)
+:print(p.x, p.y)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "None None", "ar": ""}, {"k": "B", "en": "0 0", "ar": ""}, {"k": "C", "en": "AttributeError", "ar": ""}, {"k": "D", "en": "x y", "ar": ""}], "ans": "B"}, {"id": 162, "sec": "S15", "type": "mcq", "q_en": "p.reset() and Point.reset(p): :Point.reset(p) p.reset()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Are equivalent", "ar": ""}, {"k": "B", "en": "Differ in result", "ar": ""}, {"k": "C", "en": "Create two objects", "ar": ""}, {"k": "D", "en": "Raise TypeError TypeError", "ar": ""}], "ans": "A"}, {"id": 163, "sec": "S15", "type": "mcq", "q_en": "What is printed?
+class Dog:
+def __init__(self, name):
+self.name = name
+def sit(self):
+print(self.name + \" is sitting.\")
+d = Dog(\"Lucy\")
+d.sit()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Dog is sitting.", "ar": ""}, {"k": "B", "en": "Error", "ar": ""}, {"k": "C", "en": "name is sitting.", "ar": ""}, {"k": "D", "en": "Lucy is sitting.", "ar": ""}], "ans": "D"}, {"id": 164, "sec": "S15", "type": "mcq", "q_en": "In Example 4, __init__ calls
+self.move(x, y) in order to:
+__init__ 4
+:self.move(x, y)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Delete old data", "ar": ""}, {"k": "B", "en": "Create a second object", "ar": ""}, {"k": "C", "en": "Avoid duplicating assignment logic", "ar": ""}, {"k": "D", "en": "Call __new__ __new__", "ar": ""}], "ans": "C"}, {"id": 165, "sec": "S15", "type": "mcq", "q_en": "In Example 4, reset() is
+implemented as:
+reset() 4", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Point(", "ar": ""}, {"k": "B", "en": "self.x = None", "ar": ""}, {"k": "C", "en": "self.move(0, 0", "ar": ""}, {"k": "D", "en": "del self", "ar": ""}], "ans": "C"}, {"id": 166, "sec": "S15", "type": "mcq", "q_en": "What is printed?
+p2 = Point(3, 5)
+p2.move(8, 2)
+p2.reset()
+print(p2.x, p2.y)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "3 5", "ar": ""}, {"k": "B", "en": "0 0", "ar": ""}, {"k": "C", "en": "11 7", "ar": ""}, {"k": "D", "en": "8 2", "ar": ""}], "ans": "B"}, {"id": 167, "sec": "S15", "type": "mcq", "q_en": "car = Car(\"audi\", \"a4\", 2016);
+car.get_descriptive_name()
+returns:
+car = Car(\"audi\", \"a4\",
+; 2016)
+car.get_descriptive_name()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "2016 Audi A4", "ar": ""}, {"k": "B", "en": "2016 audi a4", "ar": ""}, {"k": "C", "en": "audi a4 20", "ar": ""}, {"k": "D", "en": "Audi A4", "ar": ""}], "ans": "A"}, {"id": 168, "sec": "S15", "type": "mcq", "q_en": "The initial odometer_reading of
+a new Car is:
+Car odometer_reading", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "None", "ar": ""}, {"k": "B", "en": "20", "ar": ""}, {"k": "C", "en": "", "ar": ""}, {"k": "D", "en": "0", "ar": ""}], "ans": "D"}, {"id": 169, "sec": "S15", "type": "mcq", "q_en": "What is the final reading?
+car = Car(\"audi\", \"a4\", 2016)
+car.odometer_reading = 23
+car.update_odometer(100)
+car.increment_odometer(15)
+car.update_odometer(20)
+print(car.odometer_reading)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "", "ar": ""}, {"k": "B", "en": "1", "ar": ""}, {"k": "C", "en": "1", "ar": ""}, {"k": "D", "en": "", "ar": ""}], "ans": "B"}, {"id": 170, "sec": "S15", "type": "mcq", "q_en": "In Example 5,
+update_odometer(20) when
+reading is 115:
+5
+update_odometer(20)
+:115", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Sets reading to 20", "ar": ""}, {"k": "B", "en": "Adds 20", "ar": ""}, {"k": "C", "en": "Raises TypeError TypeError", "ar": ""}, {"k": "D", "en": "Prints \"Cannot roll back the odometer.\" \"Cannot roll back the odometer.\"", "ar": ""}], "ans": "D"}, {"id": 171, "sec": "S15", "type": "mcq", "q_en": "increment_odometer(-5) when
+the reading is 115:
+increment_odometer(-5)
+:115", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Leaves it at 115 1", "ar": ""}, {"k": "B", "en": "Makes it 110 1", "ar": ""}, {"k": "C", "en": "Prints an error and resets to 0", "ar": ""}, {"k": "D", "en": "Raises ValueError ValueError", "ar": ""}], "ans": "A"}, {"id": 172, "sec": "S15", "type": "mcq", "q_en": "update_odometer(115) when the
+reading is already 115:
+update_odometer(115)
+:115", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Is rejected", "ar": ""}, {"k": "B", "en": "Raises an error", "ar": ""}, {"k": "C", "en": "Is accepted (condition is >=)", "ar": ""}, {"k": "D", "en": "Doubles the value", "ar": ""}], "ans": "C"}, {"id": 173, "sec": "S15", "type": "mcq", "q_en": "In Example 6, the default role is: role 6", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "User", "ar": ""}, {"k": "B", "en": "Student", "ar": ""}, {"k": "C", "en": "None", "ar": ""}, {"k": "D", "en": "Admin", "ar": ""}], "ans": "B"}, {"id": 174, "sec": "S15", "type": "mcq", "q_en": "The default role in Example 6 is: 6 role", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A descriptive label, not a permission check", "ar": ""}, {"k": "B", "en": "A security permission", "ar": ""}, {"k": "C", "en": "A password", "ar": ""}, {"k": "D", "en": "A class attribute", "ar": ""}], "ans": "A"}, {"id": 175, "sec": "S15", "type": "mcq", "q_en": "What is printed?
+u1 = User(\"Ahmed\")
+u2 = User(\"Sara\", \"Admin\")
+u1.increment_login_attempts()
+u1.increment_login_attempts()
+print(u1.get_login_attempts(), u2.get_login_attempts())", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "1 1", "ar": ""}, {"k": "B", "en": "0 0", "ar": ""}, {"k": "C", "en": "2 2", "ar": ""}, {"k": "D", "en": "2 0", "ar": ""}], "ans": "D"}, {"id": 176, "sec": "S15", "type": "mcq", "q_en": "After u1.reset_login_attempts(),
+then
+u2.increment_login_attempts()
+once, (u1, u2) counters are:
+u1.reset_login_attempts()
+u2.increment_login_attempts()
+u1,
+(:u2", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "2 and 1 1 2", "ar": ""}, {"k": "B", "en": "0 and 0 0 0", "ar": ""}, {"k": "C", "en": "0 and 1 1 0", "ar": ""}, {"k": "D", "en": "1 and 1 1 1", "ar": ""}], "ans": "C"}, {"id": 177, "sec": "S15", "type": "mcq", "q_en": "In Restaurant, number_served
+starts at:
+Restaurant
+:number_served", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "1", "ar": ""}, {"k": "B", "en": "None", "ar": ""}, {"k": "C", "en": "0", "ar": ""}, {"k": "D", "en": "5", "ar": ""}], "ans": "C"}, {"id": 178, "sec": "S15", "type": "mcq", "q_en": "r.increment_number_served(5)
+followed by another (2) gives:
+r.increment_number_served(5)
+( 2", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "2", "ar": ""}, {"k": "B", "en": "7", "ar": ""}, {"k": "C", "en": "5", "ar": ""}, {"k": "D", "en": "", "ar": ""}], "ans": "B"}, {"id": 179, "sec": "S15", "type": "mcq", "q_en": "Which Restaurant method
+changes state?
+Restaurant method
+(state", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "increment_number_served", "ar": ""}, {"k": "B", "en": "describe_restaurant", "ar": ""}, {"k": "C", "en": "open_restaurant", "ar": ""}, {"k": "D", "en": "print", "ar": ""}], "ans": "A"}, {"id": 180, "sec": "S16", "type": "mcq", "q_en": "Accessing p.x when the instance
+has no attribute x raises:
+p.x
+:x", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "NameError", "ar": ""}, {"k": "B", "en": "TypeError", "ar": ""}, {"k": "C", "en": "SyntaxError", "ar": ""}, {"k": "D", "en": "AttributeError", "ar": ""}], "ans": "D"}, {"id": 181, "sec": "S16", "type": "mcq", "q_en": "class User: def greet(): ... then
+User().greet() raises:
+: ... class User: def greet()
+User().greet()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "IndentationError", "ar": ""}, {"k": "B", "en": "No error", "ar": ""}, {"k": "C", "en": "TypeError", "ar": ""}, {"k": "D", "en": "AttributeError", "ar": ""}], "ans": "C"}, {"id": 182, "sec": "S16", "type": "mcq", "q_en": "The fix for a missing self is: self", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "def greet(self)", "ar": ""}, {"k": "B", "en": "def greet(cls, self, x)", "ar": ""}, {"k": "C", "en": "def self.greet()", "ar": ""}, {"k": "D", "en": "greet = self", "ar": ""}], "ans": "A"}, {"id": 183, "sec": "S16", "type": "mcq", "q_en": "User() when __init__(self,
+name) has no default raises:
+__init__(self, User()
+name)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "SyntaxError", "ar": ""}, {"k": "B", "en": "TypeError", "ar": ""}, {"k": "C", "en": "ValueError", "ar": ""}, {"k": "D", "en": "AttributeError", "ar": ""}], "ans": "B"}, {"id": 184, "sec": "S16", "type": "mcq", "q_en": "What happens?
+class User:
+def __init__(self, name):
+name = name
+u = User(\"Ahmed\")
+print(u.name)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Prints Ahmed Ahmed", "ar": ""}, {"k": "B", "en": "TypeError", "ar": ""}, {"k": "C", "en": "Prints None None", "ar": ""}, {"k": "D", "en": "AttributeError", "ar": ""}], "ans": "D"}, {"id": 185, "sec": "S17", "type": "mcq", "q_en": "What is the output?
+class Counter:
+def __init__(self):
+self.value = 0
+def increment(self):
+self.value += 1
+a = Counter()
+b = Counter()
+a.increment()
+a.increment()
+print(a.value, b.value)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "0 0", "ar": ""}, {"k": "B", "en": "2 2", "ar": ""}, {"k": "C", "en": "2 0", "ar": ""}, {"k": "D", "en": "1 0", "ar": ""}], "ans": "C"}, {"id": 186, "sec": "S17", "type": "mcq", "q_en": "In Exercise 6 (mileage starts at 0;
+accept only if not lower),
+readings 100, 150, 120 print:
+0 ) 6
+120 150 100", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "100, 150, 1", "ar": ""}, {"k": "B", "en": "0, 150, 1", "ar": ""}, {"k": "C", "en": "100, 150, 1", "ar": ""}, {"k": "D", "en": "100, 100, 1", "ar": ""}], "ans": "A"}, {"id": 187, "sec": "S17", "type": "mcq", "q_en": "Dot notation is used to: Dot notation", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Import garbage collection garbage collection", "ar": ""}, {"k": "B", "en": "Write comments", "ar": ""}, {"k": "C", "en": "Define a class only", "ar": ""}, {"k": "D", "en": "Access or assign attributes and call methods methods", "ar": ""}], "ans": "D"}, {"id": 188, "sec": "S17", "type": "mcq", "q_en": "Garbage collection is: Garbage collection", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Initializing state", "ar": ""}, {"k": "B", "en": "Automatic reclamation of unused objects", "ar": "استرجاع تلقائي للكائنات غير المستخدمة"}, {"k": "C", "en": "Explicitly closing files", "ar": ""}, {"k": "D", "en": "Creating instances", "ar": ""}], "ans": "B"}, {"id": 189, "sec": "S17", "type": "mcq", "q_en": "Resource cleanup is: Resource cleanup", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Adding attributes", "ar": ""}, {"k": "B", "en": "Inheriting a class", "ar": ""}, {"k": "C", "en": "Automatic creation of objects", "ar": ""}, {"k": "D", "en": "Explicitly releasing resources, such as closing a file 18: 02 -", "ar": "تحرير الموارد صراحةً مثل إغلاق ملف"}], "ans": "D"}, {"id": 190, "sec": "S18", "type": "mcq", "q_en": "All of these are advantages of
+functions EXCEPT:", "q_ar": "جميع ما يلي من مزايا الدوال ما عدا:", "code": "", "opts": [{"k": "A", "en": "Maintainability", "ar": "قابلية الصيانة"}, {"k": "B", "en": "Automatic removal of all errors", "ar": ""}, {"k": "C", "en": "Modularity", "ar": "النمطية / التقسيم إلى وحدات"}, {"k": "D", "en": "Code reusability", "ar": "إعادة استخدام الكود"}], "ans": "B"}, {"id": 191, "sec": "S18", "type": "mcq", "q_en": "What is the output?
+def f():
+print(\"A\")
+x = f()
+print(x)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "A then None None A", "ar": ""}, {"k": "B", "en": "None only None", "ar": ""}, {"k": "C", "en": "A only A", "ar": ""}, {"k": "D", "en": "A then A A A", "ar": ""}], "ans": "A"}, {"id": 192, "sec": "S18", "type": "mcq", "q_en": "What is printed?
+def f():
+return 1
+print(\"Hi\")
+print(f())", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "None", "ar": ""}, {"k": "B", "en": "Hi then 1 1 Hi", "ar": ""}, {"k": "C", "en": "1", "ar": ""}, {"k": "D", "en": "Hi", "ar": ""}], "ans": "C"}, {"id": 193, "sec": "S18", "type": "mcq", "q_en": "Which definition is correct?", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "function show(a, b)", "ar": ""}, {"k": "B", "en": "def show(a=2, b)", "ar": ""}, {"k": "C", "en": "def show a, b", "ar": ""}, {"k": "D", "en": "def show(a, b=2)", "ar": ""}], "ans": "D"}, {"id": 194, "sec": "S18", "type": "mcq", "q_en": "Which call uses keyword
+arguments?
+keyword
+arguments", "q_ar": "الوسائط المسماة", "code": "", "opts": [{"k": "A", "en": "f(role=\"Admin\", username=\"Sara\"", "ar": ""}, {"k": "B", "en": "f(Sara, Admin", "ar": ""}, {"k": "C", "en": "f[\"Sara\", \"Admin\"]", "ar": ""}, {"k": "D", "en": "f(\"Sara\", \"Admin\"", "ar": ""}], "ans": "A"}, {"id": 195, "sec": "S18", "type": "mcq", "q_en": "What is the output?
+def add(a, b=3):
+return a + b
+print(add(5, 10))", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "8", "ar": ""}, {"k": "B", "en": "", "ar": ""}, {"k": "C", "en": "", "ar": ""}, {"k": "D", "en": "5", "ar": ""}], "ans": "B"}, {"id": 196, "sec": "S18", "type": "mcq", "q_en": "On 20 and 5, add / subtract /
+multiply return:
+add 5 20
+:multiply subtract", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "25, 15, 4", "ar": ""}, {"k": "B", "en": "25, -15, 1", "ar": ""}, {"k": "C", "en": "25, 15, 1", "ar": ""}, {"k": "D", "en": "15, 25, 1", "ar": ""}], "ans": "C"}, {"id": 197, "sec": "S18", "type": "mcq", "q_en": "In the login table, 1 attempt with
+limit 3 leaves remaining:
+:3", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "0", "ar": ""}, {"k": "B", "en": "2", "ar": ""}, {"k": "C", "en": "3", "ar": ""}, {"k": "D", "en": "1", "ar": ""}], "ans": "B"}, {"id": 198, "sec": "S18", "type": "mcq", "q_en": "In the login table, 4 attempts
+with limit 5 gives:
+4
+: 5", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Attempts remaining, 2 left 2", "ar": "تبقّت محاولات"}, {"k": "B", "en": "Limit reached, 0 left 0", "ar": ""}, {"k": "C", "en": "Limit reached, 1 left 1", "ar": ""}, {"k": "D", "en": "Attempts remaining, 1 left 1", "ar": "تبقّت محاولات"}], "ans": "D"}, {"id": 199, "sec": "S18", "type": "mcq", "q_en": "Which keyword is used to define
+a class?", "q_ar": "أي كلمة مفتاحية تُستخدم لتعريف كلاس؟", "code": "", "opts": [{"k": "A", "en": "class", "ar": "class"}, {"k": "B", "en": "object", "ar": "object"}, {"k": "C", "en": "def", "ar": "def"}, {"k": "D", "en": "struct", "ar": "struct"}], "ans": "A"}, {"id": 200, "sec": "S18", "type": "mcq", "q_en": "How does Exercise 5 (user
+profile) return the three values?
+)5", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "As a class", "ar": ""}, {"k": "B", "en": "As three print calls only", "ar": ""}, {"k": "C", "en": "As a dictionary", "ar": ""}, {"k": "D", "en": "As None None", "ar": ""}], "ans": "C"}, {"id": 201, "sec": "S18", "type": "mcq", "q_en": "Which of these is NOT a learning
+objective of Lecture 02?
+02", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Writing database queries", "ar": "كتابة استعلامات قواعد البيانات"}, {"k": "B", "en": "Using default arguments", "ar": "استخدام الوسائط الافتراضية"}, {"k": "C", "en": "Distinguishing classes and objects", "ar": "التمييز بين الكلاسات والكائنات"}, {"k": "D", "en": "Returning values from functions 19: 03 -", "ar": ""}], "ans": "A"}, {"id": 202, "sec": "S19", "type": "mcq", "q_en": "What is the output?
+def greet(name):
+return \"Hello, \" + name
+print(greet(\"Ahmed\"))", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "TypeError", "ar": ""}, {"k": "B", "en": "None", "ar": ""}, {"k": "C", "en": "Hello, name", "ar": ""}, {"k": "D", "en": "Hello, Ahmed", "ar": ""}], "ans": "D"}, {"id": 203, "sec": "S19", "type": "mcq", "q_en": "What is printed?
+with open(\"lab_note.txt\", \"w\") as file:
+file.write(\"Lab 02 completed.
+\")
+with open(\"lab_note.txt\") as file:
+print(file.read(), end=\"\")", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Nothing", "ar": ""}, {"k": "B", "en": "lab_note.txt", "ar": ""}, {"k": "C", "en": "Lab 02 completed.", "ar": ""}, {"k": "D", "en": "None", "ar": ""}], "ans": "C"}, {"id": 204, "sec": "S19", "type": "mcq", "q_en": "What is printed?
+p1 = Point(3, 5)
+p2 = p1
+p2.x = 10
+print(p1.x)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "5", "ar": ""}, {"k": "B", "en": "", "ar": ""}, {"k": "C", "en": "3", "ar": ""}, {"k": "D", "en": "Error", "ar": ""}], "ans": "B"}, {"id": 205, "sec": "S19", "type": "mcq", "q_en": "What is printed?
+c1 = Contact(\"Ahmed\", \"a@x.com\")
+c2 = Contact(\"Sara\", \"s@x.com\")
+c1.all_contacts = []
+print(len(Contact.all_contacts))", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Error", "ar": ""}, {"k": "B", "en": "2", "ar": ""}, {"k": "C", "en": "1", "ar": ""}, {"k": "D", "en": "0", "ar": ""}], "ans": "B"}, {"id": 206, "sec": "S19", "type": "mcq", "q_en": "For def move(self, x, y), the call
+p.move(8) raises:
+def move(self, x, y)
+:p.move(8)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "NameError", "ar": ""}, {"k": "B", "en": "No error", "ar": ""}, {"k": "C", "en": "AttributeError", "ar": ""}, {"k": "D", "en": "TypeError", "ar": ""}], "ans": "D"}, {"id": 207, "sec": "S19", "type": "mcq", "q_en": "Which method definition is
+correct? method", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "def self.reset()", "ar": ""}, {"k": "B", "en": "def reset()", "ar": ""}, {"k": "C", "en": "def reset(self)", "ar": ""}, {"k": "D", "en": "method reset(self)", "ar": ""}], "ans": "C"}, {"id": 208, "sec": "S19", "type": "mcq", "q_en": "Which line creates an instance
+attribute inside __init__?
+__init__", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "self.name = name", "ar": ""}, {"k": "B", "en": "name = name", "ar": ""}, {"k": "C", "en": "name = self.name", "ar": ""}, {"k": "D", "en": "User.name(", "ar": ""}], "ans": "A"}, {"id": 209, "sec": "S19", "type": "mcq", "q_en": "Which line creates an object?", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "class Point", "ar": ""}, {"k": "B", "en": "def Point()", "ar": ""}, {"k": "C", "en": "p = Point(", "ar": ""}, {"k": "D", "en": "p = Point", "ar": ""}], "ans": "C"}, {"id": 210, "sec": "S19", "type": "mcq", "q_en": "What is the output?
+p1 = Point()
+p1.x = 5
+p1.y = 4
+print(p1.x, p1.y)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "5 4", "ar": ""}, {"k": "B", "en": "Error", "ar": ""}, {"k": "C", "en": "0 0", "ar": ""}, {"k": "D", "en": "4 5", "ar": ""}], "ans": "A"}, {"id": 211, "sec": "S19", "type": "mcq", "q_en": "What is the output?
+my_dog = Dog(\"Willie\", 6)
+print(my_dog.name, my_dog.age)", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "name age", "ar": ""}, {"k": "B", "en": "Willie 6", "ar": ""}, {"k": "C", "en": "6 Willie", "ar": ""}, {"k": "D", "en": "Dog 6", "ar": ""}], "ans": "B"}, {"id": 212, "sec": "S19", "type": "mcq", "q_en": "What is the output?
+u = User(\"Sara\", \"Admin\")
+u.describe_user()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "None", "ar": ""}, {"k": "B", "en": "Admin Sara", "ar": ""}, {"k": "C", "en": "Sara Student", "ar": ""}, {"k": "D", "en": "Sara Admin", "ar": ""}], "ans": "D"}, {"id": 213, "sec": "S19", "type": "mcq", "q_en": "r = Restaurant(\"City Cafe\",
+\"Iraqi\"); r.open_restaurant()
+prints:
+r = Restaurant(\"City
+Cafe\", \"Iraqi\");
+r.open_restaurant()", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Iraqi is open.", "ar": ""}, {"k": "B", "en": "5", "ar": ""}, {"k": "C", "en": "City Cafe is open.", "ar": ""}, {"k": "D", "en": "City Cafe Iraqi", "ar": ""}], "ans": "C"}, {"id": 214, "sec": "S19", "type": "mcq", "q_en": "All of these are true about self
+EXCEPT:
+self", "q_ar": "جميع العبارات التالية صحيحة عن self ما عدا:", "code": "", "opts": [{"k": "A", "en": "It must be passed manually in p.reset() p.reset(", "ar": ""}, {"k": "B", "en": "It refers to the current instance", "ar": "النسخة الحالية"}, {"k": "C", "en": "It lets a method access attributes method", "ar": ""}, {"k": "D", "en": "It is the conventional first parameter", "ar": ""}], "ans": "A"}, {"id": 215, "sec": "S19", "type": "mcq", "q_en": "All of these are true about
+__init__ EXCEPT:
+__init__", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "It initializes the instance", "ar": ""}, {"k": "B", "en": "Its first argument is self self", "ar": ""}, {"k": "C", "en": "It may have default values", "ar": ""}, {"k": "D", "en": "It returns the new object", "ar": ""}], "ans": "D"}, {"id": 216, "sec": "S19", "type": "mcq", "q_en": "A class diagram separates:", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Functions and loops", "ar": ""}, {"k": "B", "en": "Data members and member functions member Data members functions", "ar": ""}, {"k": "C", "en": "Arguments and return values", "ar": ""}, {"k": "D", "en": "Errors and outputs", "ar": ""}], "ans": "B"}, {"id": 217, "sec": "S19", "type": "mcq", "q_en": "Which Lab 02 examples must be
+submitted?
+02", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Examples 1 to 6 6 1", "ar": "الأمثلة 1 إلى 6"}, {"k": "B", "en": "Examples 7 and 8 only 8 7", "ar": "المثالان 7 و 8 فقط"}, {"k": "C", "en": "Example 1 only 1", "ar": "المثال 1 فقط"}, {"k": "D", "en": "All examples from 1 to 10 10 1", "ar": ""}], "ans": "A"}, {"id": 218, "sec": "S19", "type": "mcq", "q_en": "Examples 7 and 8 in Lab 02 are: 02 8 7", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Destructor exercises destructor", "ar": "تمارين المدمر"}, {"k": "B", "en": "Extensions", "ar": "إضافات / توسعات"}, {"k": "C", "en": "Compulsory submissions", "ar": "تسليمات إلزامية"}, {"k": "D", "en": "Exam solutions", "ar": "حلول الامتحان"}], "ans": "B"}, {"id": 219, "sec": "S19", "type": "mcq", "q_en": "Lab 02 needs which extra
+packages?
+02", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Pandas", "ar": "Pandas"}, {"k": "B", "en": "NumPy", "ar": "NumPy"}, {"k": "C", "en": "Django", "ar": "Django"}, {"k": "D", "en": "No extra packages", "ar": "لا توجد حزم إضافية"}], "ans": "D"}, {"id": 220, "sec": "S19", "type": "mcq", "q_en": "Static methods are: :Static methods", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "The main topic of Lecture", "ar": ""}, {"k": "B", "en": "The same as __init__ __init__", "ar": ""}, {"k": "C", "en": "Reserved for a later lecture", "ar": ""}, {"k": "D", "en": "The same as class attributes", "ar": ""}], "ans": "C"}, {"id": 221, "sec": "S19", "type": "mcq", "q_en": "The prerequisite of Lecture 03 is: 03", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Databases", "ar": ""}, {"k": "B", "en": "Inheritance", "ar": "الوراثة"}, {"k": "C", "en": "Functions, arguments, return values and default parameters", "ar": ""}, {"k": "D", "en": "Networking protocols", "ar": ""}], "ans": "C"}, {"id": 222, "sec": "S19", "type": "mcq", "q_en": "Is implementing a destructor
+part of Lab 02?
+destructor
+02", "q_ar": "", "code": "", "opts": [{"k": "A", "en": "Yes, in all examples", "ar": ""}, {"k": "B", "en": "Yes, in Example 1 1", "ar": ""}, {"k": "C", "en": "Yes, in Example 8 8", "ar": ""}, {"k": "D", "en": "No 20", "ar": ""}], "ans": "D"}, {"id": 223, "sec": "S20", "type": "tf", "q_en": "A function can be called many
+times after being defined once.", "q_ar": "يمكن استدعاء الدالة عدة مرات بعد تعريفها مرة واحدة.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "T"}, {"id": 224, "sec": "S20", "type": "tf", "q_en": "Every Python function must
+contain a return statement.
+Python
+.return", "q_ar": "كل دالة في بايثون يجب أن تحتوي على جملة return.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 225, "sec": "S20", "type": "tf", "q_en": "A parameter is the actual value
+passed in a call.
+parameter", "q_ar": "المعامل (parameter) هو القيمة الفعلية الممررة عند الاستدعاء.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 226, "sec": "S20", "type": "tf", "q_en": "print() and return do the same
+job.
+return print()", "q_ar": "تقوم print() و return بنفس الوظيفة.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 227, "sec": "S20", "type": "tf", "q_en": "Keyword arguments can be
+written in a different order.
+keyword
+.arguments", "q_ar": "يمكن كتابة الوسائط المسماة (keyword arguments) بترتيب مختلف.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "T"}, {"id": 228, "sec": "S20", "type": "tf", "q_en": "A parameter with a default value
+may come before a required
+positional parameter.", "q_ar": "يمكن أن يأتي معامل ذو قيمة افتراضية قبل معامل موضعي مطلوب.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 229, "sec": "S20", "type": "tf", "q_en": "A class is an instance of an
+object.
+( instance", "q_ar": "الكلاس (class) هو نسخة (instance) من كائن.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 230, "sec": "S20", "type": "tf", "q_en": "Multiple objects can be created
+from one class.", "q_ar": "يمكن إنشاء عدة كائنات من كلاس واحد.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "T"}, {"id": 231, "sec": "S20", "type": "tf", "q_en": "Methods are variables that store
+object state.
+Methods", "q_ar": "التوابع (methods) هي متغيرات تخزن حالة الكائن.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 232, "sec": "S20", "type": "tf", "q_en": "Encapsulation combines data
+and methods.
+Encapsulation
+.methods", "q_ar": "التغليف (Encapsulation) يجمع البيانات والتوابع معاً.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "T"}, {"id": 233, "sec": "S20", "type": "tf", "q_en": "Python cannot mix procedural
+and object-oriented code.
+Python
+.OOP", "q_ar": "لا يمكن في بايثون دمج البرمجة الإجرائية مع البرمجة الكائنية.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 234, "sec": "S20", "type": "tf", "q_en": "p1 = Point() and p2 = Point()
+create two distinct objects.
+p2 = Point() p1 = Point()", "q_ar": "p1 = Point() و p2 = Point() ينشئان كائنين مختلفين.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "T"}, {"id": 235, "sec": "S20", "type": "tf", "q_en": "self must be passed manually
+when calling p.move(8, 2).
+self
+.p.move(8, 2)", "q_ar": "يجب تمرير self يدوياً عند استدعاء p.move(8, 2).", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 236, "sec": "S20", "type": "tf", "q_en": "__init__ creates the instance
+and __new__ initializes it.
+__init__
+__new__", "q_ar": "__init__ ينشئ النسخة و __new__ يقوم بتهيئتها.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 237, "sec": "S20", "type": "tf", "q_en": "__init__ should return the new
+object.
+__init__", "q_ar": "يجب أن يُرجع __init__ الكائن الجديد.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 238, "sec": "S20", "type": "tf", "q_en": "A class attribute can be
+accessed through an instance.", "q_ar": "يمكن الوصول إلى سمة الكلاس عبر أحد الكائنات.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "T"}, {"id": 239, "sec": "S20", "type": "tf", "q_en": "del p1 always destroys the object
+immediately. del p1", "q_ar": "del p1 يدمّر الكائن دائماً فوراً.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 240, "sec": "S20", "type": "tf", "q_en": "The with statement closes a file
+even if an exception occurs.
+with", "q_ar": "جملة with تغلق الملف حتى لو حدث استثناء.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "T"}, {"id": 241, "sec": "S20", "type": "tf", "q_en": "Validation in
+update_odometer() makes
+odometer_reading private.
+update_odometer()
+odometer_reading
+.(private)", "q_ar": "التحقق داخل update_odometer() يجعل odometer_reading خاصاً (private).", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}, {"id": 242, "sec": "S20", "type": "tf", "q_en": "Changing one object's login
+counter changes all users'
+counters.", "q_ar": "تغيير عداد محاولات الدخول لكائن واحد يغيّر عدادات جميع المستخدمين.", "code": "", "opts": [{"k": "T", "en": "True", "ar": "صح"}, {"k": "F", "en": "False", "ar": "خطأ"}], "ans": "F"}];
+
+    let activeList = [];
+    let activeSecId = null;
+    let idx = 0, correct = 0, wrong = [];
+    let locked = false, timerId = null, arVisible = false;
+
+    const el = id => document.getElementById(id);
+
+    function renderSections() {
+      el("mainHeader").classList.remove("hidden");
+      el("viewSections").classList.remove("hidden");
+      el("viewQuiz").classList.add("hidden");
+      el("viewResult").classList.add("hidden");
+
+      const grid = el("sectionsGrid");
+      grid.innerHTML = "";
+      SECTIONS.forEach(s => {
+        const count = QUESTIONS.filter(q => q.sec === s.id).length;
+        const card = document.createElement("button");
+        card.className = "sec-card";
+        card.innerHTML = `
+          <span class="sec-code">${s.id}</span>
+          <span class="sec-ar">${s.ar}</span>
+          <span class="sec-en">${s.en}</span>
+          <span class="sec-meta">${count} سؤال</span>
+        `;
+        card.onclick = () => startQuiz(s.id);
+        grid.appendChild(card);
+      });
+    }
+
+    function startQuiz(secId) {
+      clearTimeout(timerId);
+      activeSecId = secId;
+      activeList = secId === "ALL" ? [...QUESTIONS] : QUESTIONS.filter(q => q.sec === secId);
+      idx = 0; correct = 0; wrong = [];
+      // Hide top header completely in focus quiz mode
+      el("mainHeader").classList.add("hidden");
+      el("viewSections").classList.add("hidden");
+      el("viewResult").classList.add("hidden");
+      el("viewQuiz").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      locked = false;
+      arVisible = false;
+      clearTimeout(timerId);
+      el("timerBar").style.display = "none";
+      el("btnSkip").classList.add("hidden");
+      el("feedbackTxt").textContent = "";
+
+      const q = activeList[idx];
+      const pct = ((idx) / activeList.length) * 100;
+      el("progressFill").style.width = `${pct}%`;
+      el("qCounter").textContent = `سؤال ${idx + 1} من ${activeList.length}`;
+      el("qScore").textContent = `صح: ${correct}  |  خطأ: ${wrong.length}`;
+      el("qEn").textContent = q.q_en;
+
+      const toggleBtn = el("btnToggleAr");
+      const arWrap = el("qArWrap");
+      if (q.q_ar && q.q_ar.trim()) {
+        el("qAr").textContent = q.q_ar;
+        toggleBtn.classList.remove("hidden");
+        toggleBtn.textContent = "إظهار الترجمة";
+        arWrap.classList.add("hidden");
+        toggleBtn.onclick = () => {
+          arVisible = !arVisible;
+          arWrap.classList.toggle("hidden", !arVisible);
+          document.querySelectorAll(".opt-ar").forEach(el => el.classList.toggle("hidden", !arVisible));
+          toggleBtn.textContent = arVisible ? "إخفاء الترجمة" : "إظهار الترجمة";
+        };
+      } else {
+        toggleBtn.classList.add("hidden");
+        arWrap.classList.add("hidden");
+      }
+
+      const box = el("optsBox");
+      box.innerHTML = "";
+      q.opts.forEach(o => {
+        const btn = document.createElement("button");
+        btn.className = "opt";
+        btn.innerHTML = `<span class="opt-en">${o.k}. ${o.en}</span>` + (o.ar ? `<span class="opt-ar hidden">${o.ar}</span>` : "");
+        btn.onclick = () => choose(o.k, btn);
+        box.appendChild(btn);
+      });
+    }
+
+    function choose(key, btn) {
+      if (locked) return;
+      locked = true;
+      const q = activeList[idx];
+      const allBtns = [...document.querySelectorAll(".opt")];
+      allBtns.forEach(b => {
+        b.disabled = true;
+        const k = b.querySelector(".opt-en").textContent[0];
+        if (k === q.ans) b.classList.add("ok");
+      });
+
+      if (key === q.ans) {
+        correct++;
+        el("feedbackTxt").innerHTML = `<span style="color:var(--ok);font-weight:700;">إجابة صحيحة</span>`;
+        timerId = setTimeout(nextQ, 650);
+      } else {
+        btn.classList.add("bad");
+        wrong.push({ q, picked: key });
+        el("feedbackTxt").innerHTML = `<span style="color:var(--bad);font-weight:700;">خطأ — الإجابة الصحيحة: ${q.ans}</span>`;
+        const bar = el("timerBar");
+        const fill = el("timerFill");
+        bar.style.display = "block";
+        fill.style.transition = "none";
+        fill.style.width = "100%";
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            fill.style.transition = "width 5000ms linear";
+            fill.style.width = "0%";
+          });
+        });
+        el("btnSkip").classList.remove("hidden");
+        el("btnSkip").onclick = nextQ;
+        timerId = setTimeout(nextQ, 5000);
+      }
+    }
+
+    function nextQ() {
+      clearTimeout(timerId);
+      idx++;
+      if (idx < activeList.length) renderQuestion();
+      else showResult();
+    }
+
+    function showResult() {
+      el("progressFill").style.width = "100%";
+      el("mainHeader").classList.remove("hidden");
+      el("viewQuiz").classList.add("hidden");
+      el("viewResult").classList.remove("hidden");
+      const pct = Math.round((correct / activeList.length) * 100);
+      el("resSummary").textContent = `الدرجة: ${correct} من ${activeList.length} (${pct}%)`;
+      const wl = el("wrongList");
+      wl.innerHTML = wrong.length ? "<h3>مراجعة الأخطاء:</h3>" + wrong.map(w =>
+        `<div class="res-item"><strong>Q${w.q.id}:</strong> ${w.q.q_en}<br><span style="color:var(--bad);">اختيارك: ${w.picked}</span> | <span style="color:var(--ok);">الصحيح: ${w.q.ans}</span></div>`
+      ).join("") : "<p style='color:var(--ok);font-weight:600;'>ممتاز، جميع إجاباتك صحيحة.</p>";
+    }
+
+    el("btnAll").onclick = () => startQuiz("ALL");
+    el("btnBack").onclick = renderSections;
+    el("btnHome").onclick = renderSections;
+    el("btnRetry").onclick = () => startQuiz(activeSecId || "ALL");
+
+    renderSections();
+  </script>
+</body>
+</html>
